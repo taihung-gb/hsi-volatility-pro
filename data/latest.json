@@ -2,7 +2,7 @@
   "meta": {
     "symbol": "^HSI",
     "source": "Yahoo Finance（即時拉取）",
-    "generated_at": "2026-12-23 19:09 HKT",
+    "generated_at": "2026-12-23 22:54 HKT",
     "start_date": "2026-12-01",
     "end_date": "2027-01-28",
     "num_days": 59,
@@ -59,7 +59,7 @@
         "anchor_date": "2026-12-21",
         "anchor_label": "2026年12月21日 開盤價",
         "anchor_price": 22037.5293,
-        "shifted_warning": "日曆日 12/19 非交易日，已對齊實際交易日 12/21",
+        "shifted_warning": "日曆日 12/19 非交易日，已順延對齊實際交易日 12/21",
         "is_future_anchor": false,
         "raw_targets": [
           22784.0125
@@ -393,7 +393,7 @@
         "anchor_date": "2026-12-07",
         "anchor_label": "2026年12月07日 開盤價",
         "anchor_price": 22337.25,
-        "shifted_warning": "日曆日 12/06 非交易日，已對齊實際交易日 12/07",
+        "shifted_warning": "日曆日 12/06 非交易日，已順延對齊實際交易日 12/07",
         "is_future_anchor": false,
         "raw_targets": [
           21934.5377
