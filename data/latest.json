@@ -2,6 +2,7 @@
   "meta": {
     "symbol": "^HSI",
     "source": "Yahoo Finance（即時拉取）",
+    "generated_at": "2026-12-23 18:25 HKT",
     "start_date": "2026-12-01",
     "end_date": "2027-01-28",
     "num_days": 59,
