@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>波幅機率表 Pro — 恒指期貨／期權量化系統</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            navy: { 950: '#0b0e1a', 900: '#121629', 800: '#191f38', 700: '#252d4d' },
+            accent: '#7c7cf5',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif; }
+    .card-glow { transition: transform 0.15s ease, border-color 0.2s ease; }
+    .card-glow:hover { transform: translateY(-2px); border-color: rgba(124, 124, 245, 0.55); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #3b446b; border-radius: 99px; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-navy-950 dark:text-slate-100 min-h-screen transition-colors">
+
+  <header class="border-b border-slate-200 dark:border-navy-700 bg-white/80 dark:bg-navy-900/90 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-full bg-indigo-500/20 border border-indigo-400/50 flex items-center justify-center text-indigo-400 font-bold text-sm">$</div>
+        <h1 class="text-base sm:text-lg font-bold tracking-wide flex items-center gap-2">
+          波幅機率表
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">PRO 量化版</span>
+        </h1>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="sourceBadge" class="hidden sm:inline-flex text-xs px-2.5 py-1 rounded-full bg-slate-200 dark:bg-navy-800 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-navy-700">就緒</span>
+        <button id="themeToggle" class="px-3 py-1.5 rounded-full bg-slate-200 dark:bg-navy-800 border border-slate-300 dark:border-navy-700 text-xs font-medium hover:border-indigo-400">🌙 深色</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h2 class="text-2xl font-bold tracking-tight">預計價位</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">支援實盤無未來函數口徑、5 年 Walk-Forward 樣本外盲測、IV 波動率縮放、期指 CSV 匯入及 GitHub Pages 靜態快照</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-navy-800 border border-slate-300 dark:border-navy-700 hover:border-indigo-400">
+          <span>📂 匯入期指 CSV</span>
+          <input id="csvInput" type="file" accept=".csv" class="hidden" />
+        </label>
+        <button id="exportJsonBtn" disabled class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-navy-800 border border-slate-300 dark:border-navy-700 hover:border-indigo-400 disabled:opacity-40">⬇ 匯出 JSON</button>
+      </div>
+    </div>
+
+    <section class="rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700 p-5 shadow-lg space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
+        <div class="lg:col-span-3">
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Symbol <span class="text-rose-400">*</span></label>
+          <div class="flex gap-1.5">
+            <select id="symbolSelect" class="w-full rounded-lg bg-slate-50 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 px-3 py-2 text-sm">
+              <option value="^HSI" selected>^HSI（恒生指數）</option>
+              <option value="^HSCE">^HSCE（恒生國企）</option>
+              <option value="^NDX">^NDX（納斯達克100）</option>
+              <option value="^GSPC">^GSPC（標普500）</option>
+              <option value="__CUSTOM__">自訂 Yahoo 代號...</option>
+            </select>
+            <input id="customSymbol" type="text" placeholder="如 0700.HK" class="hidden w-32 rounded-lg bg-slate-50 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 px-2.5 py-2 text-sm" />
+          </div>
+        </div>
+        <div class="lg:col-span-3">
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Start Date <span class="text-rose-400">*</span></label>
+          <input id="startDate" type="date" value="2026-12-01" class="w-full rounded-lg bg-slate-50 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 px-3 py-2 text-sm" />
+        </div>
+        <div class="lg:col-span-3">
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
+            End Date <span class="text-rose-400">*</span>
+            <span id="dayCountHint" class="ml-1 font-normal text-indigo-400">最多 180 天 (現 59 天)</span>
+          </label>
+          <input id="endDate" type="date" value="2027-01-28" class="w-full rounded-lg bg-slate-50 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 px-3 py-2 text-sm" />
+        </div>
+        <div class="lg:col-span-1">
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Percent <span class="text-rose-400">*</span></label>
+          <select id="percentSelect" class="w-full rounded-lg bg-slate-50 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 px-2.5 py-2 text-sm">
+            <option value="95">95%</option>
+            <option value="90" selected>90%</option>
+            <option value="85">85%</option>
+            <option value="80">80%</option>
+            <option value="75">75%</option>
+            <option value="70">70%</option>
+            <option value="50">50%</option>
+          </select>
+        </div>
+        <div class="lg:col-span-2">
+          <button id="submitBtn" class="w-full py-2 px-4 rounded-lg bg-accent hover:bg-indigo-500 text-white font-semibold text-sm shadow-md shadow-indigo-500/20 transition cursor-pointer">Submit</button>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-slate-200 dark:border-navy-700/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-center">
+        <div class="lg:col-span-4">
+          <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">計算口徑（消除未來函數）</label>
+          <select id="modeSelect" class="w-full rounded-lg bg-slate-50 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 px-3 py-1.5 text-xs">
+            <option value="live" selected>✅ 實盤無未來函數（開盤價 Open 錨定 + 休市順延）</option>
+            <option value="original">📊 原版日內極值（High/Low 錨定，1:1 復刻原圖）</option>
+          </select>
+        </div>
+        <div class="lg:col-span-2">
+          <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">回測年限</label>
+          <select id="lookbackSelect" class="w-full rounded-lg bg-slate-50 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 px-2.5 py-1.5 text-xs">
+            <option value="5">近 5 年</option>
+            <option value="10">近 10 年</option>
+            <option value="15">近 15 年</option>
+            <option value="20" selected>近 20 年</option>
+            <option value="60">全部歷史</option>
+          </select>
+        </div>
+        <div class="lg:col-span-3">
+          <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">剔除異常年份（逗號分隔）</label>
+          <div class="flex items-center gap-2">
+            <input id="excludeYears" type="text" placeholder="如 2008,2020" class="w-full rounded-lg bg-slate-50 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 px-2.5 py-1.5 text-xs" />
+            <button id="presetCrisisBtn" type="button" class="shrink-0 px-2 py-1.5 rounded bg-slate-200 dark:bg-navy-800 text-[11px]">剔除08/20</button>
+          </div>
+        </div>
+        <div class="lg:col-span-3">
+          <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">波動率校準（當前 IV/VHSI %）</label>
+          <div class="flex items-center gap-2">
+            <input id="currentIv" type="number" step="0.1" placeholder="留空用 HV20" class="w-28 rounded-lg bg-slate-50 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 px-2.5 py-1.5 text-xs" />
+            <label class="inline-flex items-center gap-1.5 text-xs cursor-pointer select-none">
+              <input id="ivScalingToggle" type="checkbox" class="rounded accent-indigo-500" />
+              <span>啟用 IV 縮放</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="metaStrip" class="hidden rounded-xl bg-white dark:bg-navy-900/70 border border-slate-200 dark:border-navy-700 px-4 py-3 text-xs flex flex-wrap gap-x-6 gap-y-2 items-center justify-between">
+      <div class="flex flex-wrap gap-x-5 gap-y-1.5">
+        <span>最新收盤：<strong id="mLatestClose" class="text-indigo-400">--</strong> (<span id="mDataEnd">--</span>)</span>
+        <span>有效樣本：<strong id="mSampleCount">--</strong></span>
+        <span>歷史中位 HV：<strong id="mHistHv">--</strong></span>
+        <span>最新 HV20：<strong id="mHv20">--</strong></span>
+        <span id="mIvFactorWrap" class="hidden">IV 縮放係數：<strong id="mIvFactor" class="text-purple-400">--</strong></span>
+      </div>
+      <span id="mModeLabel" class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 font-medium">--</span>
+    </section>
+
+    <div id="statusBox" class="hidden rounded-xl p-4 text-sm font-medium"></div>
+    <section id="cardsGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-5"></section>
+  </main>
+
+  <div id="chartModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700 rounded-2xl w-full max-w-5xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 dark:border-navy-700 flex items-center justify-between">
+        <div>
+          <h3 id="chartModalTitle" class="font-bold text-base">K 線目標位圖表</h3>
+          <p id="chartModalSub" class="text-xs text-slate-400 mt-0.5"></p>
+        </div>
+        <button onclick="closeModal('chartModal')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-navy-800 text-xs">✕ 關閉</button>
+      </div>
+      <div class="p-4">
+        <div id="chartContainer" class="w-full h-[430px] rounded-lg overflow-hidden"></div>
+        <div id="chartLegend" class="mt-3 flex flex-wrap gap-4 text-xs text-slate-400"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="historyModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700 rounded-2xl w-full max-w-5xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 dark:border-navy-700 flex items-center justify-between">
+        <div>
+          <h3 id="histModalTitle" class="font-bold text-base">過去數據明細</h3>
+          <p id="histModalSub" class="text-xs text-slate-400 mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="downloadCsvBtn" class="px-3 py-1 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 text-xs">⬇ 下載 CSV</button>
+          <button onclick="closeModal('historyModal')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-navy-800 text-xs">✕ 關閉</button>
+        </div>
+      </div>
+      <div class="px-5 pt-3 flex gap-2 border-b border-slate-200 dark:border-navy-700">
+        <button id="tabHistBtn" onclick="switchHistTab('hist')" class="px-3 py-2 text-xs font-semibold border-b-2 border-indigo-400 text-indigo-400">歷年同日期對明細</button>
+        <button id="tabOosBtn" onclick="switchHistTab('oos')" class="px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-400">Walk-Forward 樣本外盲測 (近5年)</button>
+      </div>
+      <div class="p-4 overflow-auto flex-1">
+        <div id="histTableWrap"></div>
+        <div id="oosTableWrap" class="hidden"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  let LAST_RESULT = null;
+  let ACTIVE_CHART = null;
+  let ACTIVE_HIST_KIND = null;
+  const $ = (id) => document.getElementById(id);
+
+  $('themeToggle').addEventListener('click', () => {
+    const isDark = document.documentElement.classList.toggle('dark');
+    $('themeToggle').textContent = isDark ? '🌙 深色' : '☀️ 淺色';
+  });
+  $('symbolSelect').addEventListener('change', (e) => {
+    $('customSymbol').classList.toggle('hidden', e.target.value !== '__CUSTOM__');
+  });
+  $('presetCrisisBtn').addEventListener('click', () => {
+    $('excludeYears').value = $('excludeYears').value ? '' : '2008,2020';
+  });
+
+  function updateDayCount() {
+    const s = new Date($('startDate').value);
+    const e = new Date($('endDate').value);
+    const diff = Math.round((e - s) / 86400000) + 1;
+    const hint = $('dayCountHint');
+    if (isNaN(diff) || diff < 2 || diff > 180) {
+      hint.textContent = `須為 2~180 天 (現 ${isNaN(diff) ? '?' : diff} 天)`;
+      hint.className = 'ml-1 font-normal text-rose-400';
+    } else {
+      hint.textContent = `最多 180 天 (現 ${diff} 天)`;
+      hint.className = 'ml-1 font-normal text-indigo-400';
+    }
+  }
+  $('startDate').addEventListener('change', updateDayCount);
+  $('endDate').addEventListener('change', updateDayCount);
+  updateDayCount();
+
+  $('csvInput').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const form = new FormData();
+    form.append('file', file);
+    const cleanName = file.name.replace(/\.csv$/i, '').slice(0, 20);
+    showStatus('正在解析並載入自訂期指 CSV...', 'info');
+    try {
+      const resp = await fetch(`/api/upload_csv?name=${encodeURIComponent(cleanName)}`, { method: 'POST', body: form });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.detail || 'CSV 匯入失敗');
+      const sel = $('symbolSelect');
+      let opt = Array.from(sel.options).find(o => o.value === data.symbol);
+      if (!opt) {
+        opt = document.createElement('option');
+        opt.value = data.symbol;
+        opt.textContent = `📂 ${data.symbol} (${data.rows}日)`;
+        sel.insertBefore(opt, sel.firstChild);
+      }
+      sel.value = data.symbol;
+      $('customSymbol').classList.add('hidden');
+      showStatus(`匯入成功：${data.symbol}（${data.start} 至 ${data.end}，共 ${data.rows} 交易日）`, 'success');
+      runAnalyze();
+    } catch (err) {
+      showStatus(`匯入失敗（GitHub Pages 靜態模式不支援上傳 CSV，請於本地執行 python server.py）：${err.message}`, 'error');
+    } finally {
+      e.target.value = '';
+    }
+  });
+
+  function showStatus(msg, type = 'info') {
+    const box = $('statusBox');
+    box.classList.remove('hidden');
+    const styles = {
+      info: 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/30',
+      error: 'bg-rose-500/15 text-rose-300 border border-rose-500/30',
+      success: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30',
+    };
+    box.className = `rounded-xl p-3.5 text-sm font-medium ${styles[type] || styles.info}`;
+    box.textContent = msg;
+  }
+  function hideStatus() { $('statusBox').classList.add('hidden'); }
+  function fmtNum(n, digits = 4) {
+    if (n === null || n === undefined || isNaN(n)) return '--';
+    return Number(n).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  }
+
+  async function loadStaticFallback() {
+    const resp = await fetch('./data/latest.json', { cache: 'no-store' });
+    if (!resp.ok) throw new Error('找不到靜態快照 ./data/latest.json');
+    return await resp.json();
+  }
+
+  async function runAnalyze() {
+    const sym = $('symbolSelect').value === '__CUSTOM__' ? $('customSymbol').value.trim() : $('symbolSelect').value;
+    if (!sym) return showStatus('請輸入有效標的代號（如 ^HSI）', 'error');
+
+    const params = new URLSearchParams({
+      symbol: sym,
+      start_date: $('startDate').value,
+      end_date: $('endDate').value,
+      percent: $('percentSelect').value,
+      mode: $('modeSelect').value,
+      lookback_years: $('lookbackSelect').value,
+      exclude_years: $('excludeYears').value.trim(),
+      iv_scaling: $('ivScalingToggle').checked ? 'true' : 'false',
+    });
+    if ($('currentIv').value.trim()) params.set('current_iv', $('currentIv').value.trim());
+
+    $('submitBtn').disabled = true;
+    $('submitBtn').textContent = '運算中...';
+    showStatus('正在載入數據並執行量化分析...', 'info');
+
+    try {
+      const resp = await fetch(`/api/analyze?${params.toString()}`);
+      if (!resp.ok) throw new Error(`API HTTP ${resp.status}`);
+      const data = await resp.json();
+      LAST_RESULT = data;
+      hideStatus();
+      renderDashboard(data);
+      $('exportJsonBtn').disabled = false;
+    } catch (apiErr) {
+      try {
+        const snap = await loadStaticFallback();
+        LAST_RESULT = snap;
+        renderDashboard(snap);
+        $('exportJsonBtn').disabled = false;
+        showStatus('目前為 GitHub Pages 靜態快照模式（顯示 data/latest.json）。若需自訂參數或匯入 CSV，請於本地執行 python server.py。', 'info');
+      } catch (snapErr) {
+        showStatus(`分析失敗：本地後端未啟動，且無法讀取靜態快照（${snapErr.message}）。`, 'error');
+      }
+    } finally {
+      $('submitBtn').disabled = false;
+      $('submitBtn').textContent = 'Submit';
+    }
+  }
+  $('submitBtn').addEventListener('click', runAnalyze);
+
+  function renderDashboard(data) {
+    const m = data.meta;
+    $('sourceBadge').textContent = `${m.symbol} · ${m.source}`;
+    $('sourceBadge').classList.remove('hidden');
+    $('metaStrip').classList.remove('hidden');
+    $('mLatestClose').textContent = fmtNum(m.latest_close, 2);
+    $('mDataEnd').textContent = m.data_end;
+    $('mSampleCount').textContent = `${m.sample_count} 年 (${m.sample_years[0]}–${m.sample_years[m.sample_years.length - 1]})`;
+    $('mHistHv').textContent = m.hist_median_hv_pct !== null ? `${m.hist_median_hv_pct}%` : '未能核實';
+    $('mHv20').textContent = m.hv20_pct !== null ? `${m.hv20_pct}%` : '未能核實';
+    $('mModeLabel').textContent = m.mode_label;
+
+    if (m.iv_scaling_enabled) {
+      $('mIvFactorWrap').classList.remove('hidden');
+      $('mIvFactor').textContent = `${m.iv_scale_factor}x (基準 IV ${m.iv_input_pct}%)`;
+    } else {
+      $('mIvFactorWrap').classList.add('hidden');
+    }
+
+    const grid = $('cardsGrid');
+    grid.innerHTML = '';
+    ['up', 'down', 'max'].forEach((kind) => {
+      const c = data.cards[kind];
+      const live = c.live;
+      const pctColor = kind === 'up' ? 'text-emerald-400' : (kind === 'down' ? 'text-rose-400' : 'text-amber-400');
+      const actionWord = kind === 'up' ? `會上升 ${c.predicted_pct}%` : (kind === 'down' ? `會下跌 -${c.predicted_pct}%` : `會波幅 ${c.predicted_pct}%`);
+      const actualLabel = kind === 'up' ? '暫時升幅' : (kind === 'down' ? '實際跌幅' : '暫時波幅');
+      const statusColor = live.status_code === 'hit' ? 'text-emerald-400' : (live.status_code === 'future' ? 'text-sky-400' : 'text-amber-400');
+      const riskStyles = {
+        low: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        medium: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        high: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+        unknown: 'bg-slate-500/15 text-slate-300 border-slate-500/30',
+      };
+      const oosText = c.oos.available ? `${c.oos.hits}/${c.oos.total} (${c.oos.hit_rate_pct}%)` : '樣本不足';
+      const targetsHtml = live.raw_targets.map((tp, idx) => {
+        const dirTag = kind === 'max' ? (idx === 0 ? '上方 ' : '下方 ') : '';
+        const ivSub = m.iv_scaling_enabled ? ` <span class="text-purple-400 text-xs">→ IV校準 (${fmtNum(live.iv_targets[idx], 2)})</span>` : '';
+        return `<div class="text-sm font-medium text-slate-700 dark:text-slate-200">${m.percent}% ${dirTag}目標 (<span class="font-mono font-bold">${fmtNum(tp, 4)}</span>)${ivSub}</div>`;
+      }).join('');
+      const shiftHtml = live.shifted_warning ? `<div class="text-[11px] px-2.5 py-1 rounded bg-amber-500/10 border border-amber-500/30 text-amber-300">⚠️ ${live.shifted_warning}</div>` : '';
+
+      const cardEl = document.createElement('div');
+      cardEl.className = 'card-glow rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700 p-5 flex flex-col justify-between shadow-lg';
+      cardEl.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-lg font-bold">${c.title}</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${c.range_label}</p>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap justify-end">
+              <button onclick="openChartModal('${kind}')" class="px-2.5 py-1 rounded-md text-xs bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700 hover:border-indigo-400">📊 K線圖</button>
+              <button onclick="openHistoryModal('${kind}')" class="px-2.5 py-1 rounded-md text-xs bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-navy-700 hover:border-indigo-400">📋 過去數據</button>
+              <span class="px-2 py-1 rounded-md text-[11px] font-mono bg-slate-200 dark:bg-navy-950 text-slate-500 dark:text-slate-400 border border-slate-300 dark:border-navy-700">${kind}</span>
+            </div>
+          </div>
+          <div>
+            <div class="text-2xl font-extrabold tracking-tight ${pctColor}">${actionWord}</div>
+            ${m.iv_scaling_enabled ? `<div class="text-xs text-purple-400 mt-0.5">IV 縮放後預估：${kind === 'down' ? '-' : ''}${c.iv_adjusted_pct}%</div>` : ''}
+          </div>
+          ${shiftHtml}
+          <div class="space-y-1.5 pt-2 border-t border-slate-200 dark:border-navy-800">
+            <div class="text-xs text-slate-500 dark:text-slate-300">${live.anchor_label} (<span class="font-mono font-semibold">${fmtNum(live.anchor_price, 4)}</span>)</div>
+            ${targetsHtml}
+          </div>
+          <div class="text-xs space-y-1 pt-2 border-t border-slate-200 dark:border-navy-800">
+            <div class="font-semibold ${statusColor}">${live.status_label} 預測${kind === 'up' ? '升幅' : (kind === 'down' ? '跌幅' : '波幅')}：${c.predicted_pct}%</div>
+            <div class="text-slate-500 dark:text-slate-400">${actualLabel}：<span class="font-mono text-slate-800 dark:text-slate-200">${live.actual_pct}%</span></div>
+          </div>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-200 dark:border-navy-800 flex items-center justify-between gap-2 text-[11px]">
+          <div class="space-y-0.5 text-slate-500 dark:text-slate-400">
+            <div>樣本外(OOS)盲測：<strong class="text-slate-800 dark:text-slate-200">${oosText}</strong></div>
+            <div>該日期對近5年：<strong class="text-slate-800 dark:text-slate-200">${c.fixed_recent5}</strong></div>
+          </div>
+          <span class="px-2 py-1 rounded-md border font-semibold ${riskStyles[c.overfit_risk.level]}">${c.overfit_risk.label}</span>
+        </div>
+      `;
+      grid.appendChild(cardEl);
+    });
+  }
+
+  function openChartModal(kind) {
+    if (!LAST_RESULT) return;
+    const c = LAST_RESULT.cards[kind];
+    const m = LAST_RESULT.meta;
+    $('chartModalTitle').textContent = `${m.symbol} — ${c.title} K 線與機率目標帶`;
+    $('chartModalSub').textContent = `最優區間：${c.range_label} | 基準價：${fmtNum(c.live.anchor_price, 2)} (${c.live.anchor_date}) | 口徑：${m.mode_label}`;
+    $('chartModal').classList.remove('hidden');
+
+    requestAnimationFrame(() => {
+      const container = $('chartContainer');
+      container.innerHTML = '';
+      if (ACTIVE_CHART) { ACTIVE_CHART.remove(); ACTIVE_CHART = null; }
+      const isDark = document.documentElement.classList.contains('dark');
+      const chart = LightweightCharts.createChart(container, {
+        width: container.clientWidth,
+        height: 430,
+        layout: { background: { color: isDark ? '#0f1324' : '#ffffff' }, textColor: isDark ? '#cbd5e1' : '#334155' },
+        grid: { vertLines: { color: isDark ? '#1e2542' : '#e2e8f0' }, horzLines: { color: isDark ? '#1e2542' : '#e2e8f0' } },
+      });
+      ACTIVE_CHART = chart;
+      const series = chart.addCandlestickSeries({ upColor: '#10b981', downColor: '#f43f5e', borderVisible: false, wickUpColor: '#10b981', wickDownColor: '#f43f5e' });
+      series.setData(LAST_RESULT.candles);
+
+      const anchorCandle = LAST_RESULT.candles.find(k => k.time === c.live.anchor_date);
+      if (anchorCandle) {
+        series.setMarkers([{ time: c.live.anchor_date, position: kind === 'down' ? 'aboveBar' : 'belowBar', color: '#7c7cf5', shape: kind === 'down' ? 'arrowDown' : 'arrowUp', text: `基準日 ${fmtNum(c.live.anchor_price, 0)}` }]);
+      }
+      series.createPriceLine({ price: c.live.anchor_price, color: '#94a3b8', lineWidth: 1, lineStyle: LightweightCharts.LineStyle.Dashed, axisLabelVisible: true, title: '基準價' });
+
+      const palette = {
+        '90': { color: kind === 'down' ? '#f43f5e' : '#10b981', style: LightweightCharts.LineStyle.Solid, width: 2 },
+        '80': { color: '#f59e0b', style: LightweightCharts.LineStyle.Dashed, width: 1 },
+        '70': { color: '#38bdf8', style: LightweightCharts.LineStyle.Dotted, width: 1 },
+      };
+      const legendItems = [`<span>⚪ 基準價：${fmtNum(c.live.anchor_price, 2)}</span>`];
+      ['90', '80', '70'].forEach((lvl) => {
+        const prices = c.step_prices[lvl] || [];
+        const pct = c.step_levels_pct[lvl];
+        prices.forEach((p, idx) => {
+          const tag = kind === 'max' ? (idx === 0 ? '上' : '下') : '';
+          series.createPriceLine({ price: p, color: palette[lvl].color, lineWidth: palette[lvl].width, lineStyle: palette[lvl].style, axisLabelVisible: true, title: `${lvl}%${tag} (${pct}%)` });
+        });
+        legendItems.push(`<span style="color:${palette[lvl].color}">━ ${lvl}%目標：${prices.map(x => fmtNum(x, 1)).join(' / ')} (${pct}%)</span>`);
+      });
+      $('chartLegend').innerHTML = legendItems.join('');
+      chart.timeScale().fitContent();
+    });
+  }
+
+  function openHistoryModal(kind) {
+    if (!LAST_RESULT) return;
+    ACTIVE_HIST_KIND = kind;
+    const c = LAST_RESULT.cards[kind];
+    const m = LAST_RESULT.meta;
+    $('histModalTitle').textContent = `${m.symbol} — ${c.title} 歷史數據與樣本外盲測`;
+    $('histModalSub').textContent = `最優區間：${c.range_label} | ${m.percent}% 達標門檻：${c.predicted_pct}% | 有效樣本：${c.sample_years_used} 年`;
+    const histRows = c.history.map(r => `
+      <tr class="border-b border-slate-200 dark:border-navy-800 hover:bg-slate-50 dark:hover:bg-navy-800/60">
+        <td class="py-2 px-3 font-mono font-semibold">${r.year}</td>
+        <td class="py-2 px-3 text-slate-500 dark:text-slate-400">${r.cal_range}</td>
+        <td class="py-2 px-3 font-mono">${r.actual_start} ~ ${r.actual_end} ${r.shifted ? '<span class="text-amber-400">⚠</span>' : ''}</td>
+        <td class="py-2 px-3 font-mono text-right">${fmtNum(r.anchor_price, 2)}</td>
+        <td class="py-2 px-3 font-mono text-right">${fmtNum(r.extreme_price, 2)}</td>
+        <td class="py-2 px-3 font-mono text-right font-semibold ${r.hit ? 'text-emerald-400' : 'text-rose-400'}">${r.realized_pct}%</td>
+        <td class="py-2 px-3 font-mono text-right text-slate-400">${r.range_total_pct}%</td>
+        <td class="py-2 px-3 text-center">${r.hit ? '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">達標</span>' : '<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300">未達</span>'}</td>
+      </tr>
+    `).join('');
+    $('histTableWrap').innerHTML = `<table class="w-full text-xs"><thead class="text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-navy-700"><tr><th class="py-2 px-3 text-left">年份</th><th class="py-2 px-3 text-left">日曆區間</th><th class="py-2 px-3 text-left">實際交易日區間</th><th class="py-2 px-3 text-right">基準價</th><th class="py-2 px-3 text-right">區間極值</th><th class="py-2 px-3 text-right">實際波幅</th><th class="py-2 px-3 text-right">區間總震幅</th><th class="py-2 px-3 text-center">結果</th></tr></thead><tbody>${histRows}</tbody></table>`;
+
+    if (c.oos.available) {
+      const oosRows = c.oos.records.map(r => `
+        <tr class="border-b border-slate-200 dark:border-navy-800">
+          <td class="py-2 px-3 font-mono font-semibold">${r.year}</td>
+          <td class="py-2 px-3">${r.picked_range}</td>
+          <td class="py-2 px-3 font-mono text-right">${r.train_threshold_pct}%</td>
+          <td class="py-2 px-3 font-mono text-right font-semibold ${r.hit ? 'text-emerald-400' : 'text-rose-400'}">${r.actual_pct}%</td>
+          <td class="py-2 px-3 text-center">${r.hit ? '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">盲測命中</span>' : '<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300">未中</span>'}</td>
+        </tr>
+      `).join('');
+      $('oosTableWrap').innerHTML = `<div class="mb-3 p-3 rounded-lg bg-indigo-500/10 border border-indigo-500/30 text-xs text-slate-300">近 ${c.oos.total} 年樣本外真實勝率為 <strong>${c.oos.hit_rate_pct}%（${c.oos.hits}/${c.oos.total}）</strong>。</div><table class="w-full text-xs"><thead class="text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-navy-700"><tr><th class="py-2 px-3 text-left">盲測年份</th><th class="py-2 px-3 text-left">當時挑出區間</th><th class="py-2 px-3 text-right">事前門檻</th><th class="py-2 px-3 text-right">實盤表現</th><th class="py-2 px-3 text-center">結果</th></tr></thead><tbody>${oosRows}</tbody></table>`;
+    } else {
+      $('oosTableWrap').innerHTML = `<p class="text-sm text-slate-400 p-4">${c.oos.reason || '樣本不足'}</p>`;
+    }
+    switchHistTab('hist');
+    $('historyModal').classList.remove('hidden');
+  }
+
+  function switchHistTab(tab) {
+    const isHist = tab === 'hist';
+    $('histTableWrap').classList.toggle('hidden', !isHist);
+    $('oosTableWrap').classList.toggle('hidden', isHist);
+    $('tabHistBtn').className = `px-3 py-2 text-xs font-semibold border-b-2 ${isHist ? 'border-indigo-400 text-indigo-400' : 'border-transparent text-slate-400'}`;
+    $('tabOosBtn').className = `px-3 py-2 text-xs font-semibold border-b-2 ${!isHist ? 'border-indigo-400 text-indigo-400' : 'border-transparent text-slate-400'}`;
+  }
+  function closeModal(id) { $(id).classList.add('hidden'); }
+
+  $('downloadCsvBtn').addEventListener('click', () => {
+    if (!LAST_RESULT || !ACTIVE_HIST_KIND) return;
+    const c = LAST_RESULT.cards[ACTIVE_HIST_KIND];
+    const header = ['Year', 'CalendarRange', 'ActualStart', 'ActualEnd', 'Shifted', 'AnchorPrice', 'ExtremePrice', 'RealizedPct', 'IntervalRangePct', 'Hit'];
+    const lines = [header.join(',')].concat(c.history.map(r => [r.year, r.cal_range, r.actual_start, r.actual_end, r.shifted, r.anchor_price, r.extreme_price, r.realized_pct, r.range_total_pct, r.hit].join(',')));
+    const blob = new Blob(["\uFEFF" + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${LAST_RESULT.meta.symbol}_${ACTIVE_HIST_KIND}_history.csv`;
+    a.click();
+  });
+
+  $('exportJsonBtn').addEventListener('click', () => {
+    if (!LAST_RESULT) return;
+    const blob = new Blob([JSON.stringify({ meta: LAST_RESULT.meta, cards: LAST_RESULT.cards }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `volatility_pro_${LAST_RESULT.meta.symbol}_${LAST_RESULT.meta.start_date}.json`;
+    a.click();
+  });
+
+  window.addEventListener('DOMContentLoaded', runAnalyze);
+</script>
+</body>
+</html>
