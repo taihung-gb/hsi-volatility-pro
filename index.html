@@ -49,9 +49,13 @@
     <div class="flex flex-wrap items-end justify-between gap-3">
       <div>
         <h2 class="text-2xl font-bold tracking-tight">預計價位</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">支援實盤無未來函數口徑、5 年 Walk-Forward 樣本外盲測、IV 波動率縮放、期指 CSV 匯入及 GitHub Pages 多標的靜態快照</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">支援實盤無未來函數口徑、原版極值一鍵對照快照、5 年 Walk-Forward 樣本外盲測與 IV 波動率縮放</p>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- 一鍵切換原版／實盤口徑對照功能鍵 -->
+        <button id="quickModeToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40 hover:bg-amber-500/25 transition cursor-pointer">
+          ⚖️ 切換原版口徑對照
+        </button>
         <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-navy-800 border border-slate-300 dark:border-navy-700 hover:border-indigo-400">
           <span>📂 匯入期指 CSV</span>
           <input id="csvInput" type="file" accept=".csv" class="hidden" />
@@ -105,10 +109,10 @@
 
       <div class="pt-4 border-t border-slate-200 dark:border-navy-700/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-center">
         <div class="lg:col-span-4">
-          <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">計算口徑（消除未來函數）</label>
+          <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">計算口徑（支援靜態快照即時切換）</label>
           <select id="modeSelect" class="w-full rounded-lg bg-slate-50 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 px-3 py-1.5 text-xs">
             <option value="live" selected>✅ 實盤無未來函數（開盤價 Open 錨定 + 休市順延）</option>
-            <option value="original">📊 原版日內極值（High/Low 錨定，1:1 復刻原圖）</option>
+            <option value="original">📊 原版日內極值對照（High/Low 錨定 + 休市順延）</option>
           </select>
         </div>
         <div class="lg:col-span-2">
@@ -202,12 +206,35 @@
   let ACTIVE_HIST_KIND = null;
   const $ = (id) => document.getElementById(id);
 
-  const STATIC_SNAPSHOT_MAP = {
-    '^HSI': './data/latest_HSI.json',
-    '^NDX': './data/latest_NDX.json',
-    '^HSCE': './data/latest_HSCE.json',
-    '^GSPC': './data/latest_GSPC.json',
+  const STATIC_CODE_MAP = {
+    '^HSI': 'HSI',
+    '^NDX': 'NDX',
+    '^HSCE': 'HSCE',
+    '^GSPC': 'GSPC',
   };
+
+  function syncQuickModeButton() {
+    const mode = $('modeSelect').value;
+    const btn = $('quickModeToggleBtn');
+    if (mode === 'original') {
+      btn.textContent = '✅ 切回實盤無未來函數口徑';
+      btn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition cursor-pointer';
+    } else {
+      btn.textContent = '⚖️ 切換原版口徑對照';
+      btn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40 hover:bg-amber-500/25 transition cursor-pointer';
+    }
+  }
+
+  $('quickModeToggleBtn').addEventListener('click', () => {
+    $('modeSelect').value = $('modeSelect').value === 'live' ? 'original' : 'live';
+    syncQuickModeButton();
+    runAnalyze();
+  });
+
+  $('modeSelect').addEventListener('change', () => {
+    syncQuickModeButton();
+    runAnalyze();
+  });
 
   $('themeToggle').addEventListener('click', () => {
     const isDark = document.documentElement.classList.toggle('dark');
@@ -238,6 +265,7 @@
   $('startDate').addEventListener('change', updateDayCount);
   $('endDate').addEventListener('change', updateDayCount);
   updateDayCount();
+  syncQuickModeButton();
 
   $('csvInput').addEventListener('change', async (e) => {
     const file = e.target.files[0];
@@ -274,6 +302,7 @@
     box.classList.remove('hidden');
     const styles = {
       info: 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/30',
+      warn: 'bg-amber-500/15 text-amber-300 border border-amber-500/30',
       error: 'bg-rose-500/15 text-rose-300 border border-rose-500/30',
       success: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30',
     };
@@ -286,28 +315,49 @@
     return Number(n).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
   }
 
-  async function loadStaticFallback(sym) {
-    const specificUrl = STATIC_SNAPSHOT_MAP[sym];
-    let usedFallbackDefault = false;
+  async function loadStaticFallback(sym, mode) {
+    const code = STATIC_CODE_MAP[sym];
+    const suffix = mode === 'original' ? '_orig' : '';
+    const targetUrl = code ? `./data/latest_${code}${suffix}.json` : null;
+    let fallbackReason = null;
+    let loadedPath = targetUrl ? targetUrl.replace('./', '') : 'data/latest.json';
+
     let resp = null;
-    if (specificUrl) {
-      resp = await fetch(specificUrl, { cache: 'no-store' });
+    if (targetUrl) {
+      resp = await fetch(targetUrl, { cache: 'no-store' });
     }
     if (!resp || !resp.ok) {
-      resp = await fetch('./data/latest.json', { cache: 'no-store' });
-      usedFallbackDefault = sym !== '^HSI';
+      // 若找不到原版對照快照，先嘗試同標的 live 快照，最後才降級到 data/latest.json
+      if (code && mode === 'original') {
+        const liveUrl = `./data/latest_${code}.json`;
+        resp = await fetch(liveUrl, { cache: 'no-store' });
+        if (resp && resp.ok) {
+          fallbackReason = `尚未找到 ${sym} 的原版口徑對照快照（data/latest_${code}_orig.json），暫時顯示實盤口徑快照。請先更新 build_snapshot.py 並執行一次 GitHub Actions。`;
+          loadedPath = `data/latest_${code}.json`;
+        }
+      }
+      if (!resp || !resp.ok) {
+        resp = await fetch('./data/latest.json', { cache: 'no-store' });
+        loadedPath = 'data/latest.json';
+        if (sym !== '^HSI' || mode !== 'live') {
+          fallbackReason = `尚未找到 ${sym}（${mode}）快照，暫時顯示預設 data/latest.json（^HSI 實盤口徑）。請先執行 GitHub Actions 生成完整快照。`;
+        }
+      }
     }
-    if (!resp.ok) throw new Error('找不到靜態快照檔案');
+    if (!resp || !resp.ok) throw new Error('找不到靜態快照檔案');
+
     const snap = await resp.json();
-    // 修正靜態模式右上角徽章，避免誤顯示「即時拉取」
     if (snap && snap.meta) {
-      snap.meta.source = 'GitHub Pages 靜態快照';
+      snap.meta.source = snap.meta.mode === 'original'
+        ? 'GitHub Pages 原版對照快照'
+        : 'GitHub Pages 靜態快照';
     }
-    return { snap, usedFallbackDefault };
+    return { snap, loadedPath, fallbackReason };
   }
 
   async function runAnalyze() {
     const sym = $('symbolSelect').value === '__CUSTOM__' ? $('customSymbol').value.trim() : $('symbolSelect').value;
+    const mode = $('modeSelect').value;
     if (!sym) return showStatus('請輸入有效標的代號（如 ^HSI）', 'error');
 
     const params = new URLSearchParams({
@@ -315,7 +365,7 @@
       start_date: $('startDate').value,
       end_date: $('endDate').value,
       percent: $('percentSelect').value,
-      mode: $('modeSelect').value,
+      mode: mode,
       lookback_years: $('lookbackSelect').value,
       exclude_years: $('excludeYears').value.trim(),
       iv_scaling: $('ivScalingToggle').checked ? 'true' : 'false',
@@ -336,15 +386,16 @@
       $('exportJsonBtn').disabled = false;
     } catch (apiErr) {
       try {
-        const { snap, usedFallbackDefault } = await loadStaticFallback(sym);
+        const { snap, loadedPath, fallbackReason } = await loadStaticFallback(sym, mode);
         LAST_RESULT = snap;
         renderDashboard(snap);
         $('exportJsonBtn').disabled = false;
-        const fileName = STATIC_SNAPSHOT_MAP[sym] ? STATIC_SNAPSHOT_MAP[sym].replace('./', '') : 'data/latest.json';
-        if (usedFallbackDefault) {
-          showStatus(`目前為 GitHub Pages 靜態快照模式：尚未找到 ${sym} 的快照（${fileName}），暫時顯示 data/latest.json（^HSI）。請先更新 build_snapshot.py 並執行 GitHub Actions。`, 'info');
+        if (fallbackReason) {
+          showStatus(fallbackReason, 'warn');
+        } else if (snap.meta.mode === 'original') {
+          showStatus(`⚖️ 原版日內極值對照模式（讀取 ${loadedPath}）：以當日 High/Low 錨定，便於對照原圖；實盤落單請切回「實盤無未來函數口徑」。`, 'warn');
         } else {
-          showStatus(`目前為 GitHub Pages 靜態快照模式（顯示 ${fileName}）。若需自訂參數、IV 縮放或匯入 CSV，請於本地執行 python server.py。`, 'info');
+          showStatus(`目前為 GitHub Pages 靜態快照模式（顯示 ${loadedPath}）。點上方「⚖️ 切換原版口徑對照」可即時比對日內極值口徑。`, 'info');
         }
       } catch (snapErr) {
         showStatus(`分析失敗：本地後端未啟動，且無法讀取靜態快照（${snapErr.message}）。`, 'error');
@@ -366,7 +417,12 @@
     $('mSampleCount').textContent = `${m.sample_count} 年 (${m.sample_years[0]}–${m.sample_years[m.sample_years.length - 1]})`;
     $('mHistHv').textContent = m.hist_median_hv_pct !== null ? `${m.hist_median_hv_pct}%` : '未能核實';
     $('mHv20').textContent = m.hv20_pct !== null ? `${m.hv20_pct}%` : '未能核實';
-    $('mModeLabel').textContent = m.mode_label;
+
+    const modeBadge = $('mModeLabel');
+    modeBadge.textContent = m.mode_label;
+    modeBadge.className = m.mode === 'original'
+      ? 'px-2.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 font-medium'
+      : 'px-2.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 font-medium';
 
     if (m.generated_at) {
       $('mGeneratedWrap').classList.remove('hidden');
@@ -551,7 +607,7 @@
     const blob = new Blob(["\uFEFF" + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `${LAST_RESULT.meta.symbol}_${ACTIVE_HIST_KIND}_history.csv`;
+    a.download = `${LAST_RESULT.meta.symbol}_${LAST_RESULT.meta.mode}_${ACTIVE_HIST_KIND}_history.csv`;
     a.click();
   });
 
@@ -560,7 +616,7 @@
     const blob = new Blob([JSON.stringify({ meta: LAST_RESULT.meta, cards: LAST_RESULT.cards }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `volatility_pro_${LAST_RESULT.meta.symbol}_${LAST_RESULT.meta.start_date}.json`;
+    a.download = `volatility_pro_${LAST_RESULT.meta.symbol}_${LAST_RESULT.meta.mode}_${LAST_RESULT.meta.start_date}.json`;
     a.click();
   });
 
