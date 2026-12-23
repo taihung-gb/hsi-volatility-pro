@@ -2,7 +2,7 @@ import io
 import math
 import time
 import calendar
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
@@ -21,7 +21,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# 30 分鐘本地行情快取 & 自訂 CSV 儲存區
 DATA_CACHE: Dict[str, Tuple[float, pd.DataFrame]] = {}
 CUSTOM_DATASETS: Dict[str, pd.DataFrame] = {}
 CACHE_TTL_SEC = 1800
@@ -622,10 +621,13 @@ def analyze(
         for idx, r in c_df.iterrows()
     ]
 
+    hkt_now = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M HKT")
+
     return JSONResponse({
         "meta": {
             "symbol": symbol,
             "source": source_label,
+            "generated_at": hkt_now,
             "start_date": start_date,
             "end_date": end_date,
             "num_days": num_days,
