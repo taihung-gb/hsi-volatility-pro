@@ -1,9 +1,9 @@
-name: Daily HSI Volatility Snapshot
+name: Daily Volatility Data & Snapshots
 
 on:
   schedule:
-    - cron: "30 9 * * 1-5"    # UTC 09:30 ≈ HKT 17:30（港股收市后）
-    - cron: "30 22 * * 1-5"   # UTC 22:30 ≈ HKT 06:30（美股收市后，补齐 ^NDX / ^GSPC）
+    - cron: "30 9 * * 1-5"    # UTC 09:30 ≈ HKT 17:30（港股收市後）
+    - cron: "30 22 * * 1-5"   # UTC 22:30 ≈ HKT 06:30（美股收市後，補齊 ^NDX / ^GSPC）
   workflow_dispatch:
 
 permissions:
@@ -28,18 +28,20 @@ jobs:
         run: |
           pip install -r requirements.txt httpx
 
-      - name: Build latest snapshots
+      - name: Build OHLC datasets & snapshots (live + original)
         run: python scripts/build_snapshot.py
 
-      - name: Commit and push snapshots
+      - name: Commit and push data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/latest*.json
+          git add data/ohlc_*.json data/latest*.json
           if git diff --staged --quiet; then
             echo "No changes to commit"
           else
-            git commit -m "chore: update daily volatility snapshots"
-            git pull --rebase --autostash origin main
-            git push
+            BRANCH=$(git branch --show-current)
+            git commit -m "chore: update daily OHLC & volatility snapshots"
+            git pull --rebase --autostash origin "$BRANCH"
+            git push origin "$BRANCH"
           fi
+
