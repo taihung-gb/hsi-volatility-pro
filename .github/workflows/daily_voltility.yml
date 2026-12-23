@@ -1,1 +1,39 @@
+name: Daily HSI Volatility Snapshot
+
+on:
+  schedule:
+    - cron: "30 9 * * 1-5"   # UTC 09:30 ≈ HKT 17:30（港股收市后）
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt httpx
+
+      - name: Build latest.json
+        run: python scripts/build_snapshot.py
+
+      - name: Commit and push snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/latest.json
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "chore: update daily volatility snapshot"
+            git push
+          fi
 
