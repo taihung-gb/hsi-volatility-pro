@@ -2,7 +2,7 @@
   "meta": {
     "symbol": "^GSPC",
     "source": "Yahoo Finance（快取）",
-    "generated_at": "2026-12-23 23:24 HKT",
+    "generated_at": "2026-12-24 07:07 HKT",
     "start_date": "2026-12-01",
     "end_date": "2027-01-28",
     "num_days": 59,
@@ -11,7 +11,7 @@
     "mode_label": "實盤無未來函數（開盤價錨定）",
     "data_start": "1928-01-17",
     "data_end": "2026-12-23",
-    "latest_close": 7318.05,
+    "latest_close": 7378.44,
     "sample_years": [
       2006,
       2007,
@@ -36,10 +36,10 @@
     ],
     "sample_count": 20,
     "excluded_years": [],
-    "hv20_pct": 20.96,
+    "hv20_pct": 20.91,
     "hist_median_hv_pct": 14.31,
     "iv_scaling_enabled": false,
-    "iv_input_pct": 20.96,
+    "iv_input_pct": 20.91,
     "iv_scale_factor": 1.0
   },
   "cards": {
@@ -67,7 +67,7 @@
         "iv_targets": [
           7157.4122
         ],
-        "actual_pct": 4.95,
+        "actual_pct": 5.15,
         "status_code": "hit",
         "status_label": "(已中)"
       },
@@ -392,14 +392,14 @@
         "cal_end": "2027-01-08",
         "anchor_date": "2026-12-23",
         "anchor_label": "尚未到達 2026-12-27（暫以 2026-12-23 收盤價模擬）",
-        "anchor_price": 7318.0498,
+        "anchor_price": 7378.4399,
         "shifted_warning": null,
         "is_future_anchor": true,
         "raw_targets": [
-          7256.8739
+          7316.7592
         ],
         "iv_targets": [
-          7256.8739
+          7316.7592
         ],
         "actual_pct": 0.0,
         "status_code": "future",
@@ -412,13 +412,13 @@
       },
       "step_prices": {
         "70": [
-          7234.62
+          7294.33
         ],
         "80": [
-          7239.01
+          7298.75
         ],
         "90": [
-          7256.58
+          7316.46
         ]
       },
       "oos": {
@@ -1272,9 +1272,9 @@
     {
       "time": "2026-12-23",
       "open": 7316.93,
-      "high": 7347.93,
+      "high": 7380.31,
       "low": 7301.82,
-      "close": 7318.05
+      "close": 7378.44
     }
   ]
 }

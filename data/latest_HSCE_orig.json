@@ -2,7 +2,7 @@
   "meta": {
     "symbol": "^HSCE",
     "source": "Yahoo Finance（快取）",
-    "generated_at": "2026-12-23 23:24 HKT",
+    "generated_at": "2026-12-24 07:07 HKT",
     "start_date": "2026-12-01",
     "end_date": "2027-01-28",
     "num_days": 59,
@@ -10,8 +10,8 @@
     "mode": "original",
     "mode_label": "原版日內極值對照（High/Low）",
     "data_start": "1993-07-15",
-    "data_end": "2026-12-23",
-    "latest_close": 7706.27,
+    "data_end": "2026-12-21",
+    "latest_close": 7603.5,
     "sample_years": [
       2006,
       2007,
@@ -36,10 +36,10 @@
     ],
     "sample_count": 20,
     "excluded_years": [],
-    "hv20_pct": 14.58,
+    "hv20_pct": 14.46,
     "hist_median_hv_pct": 24.13,
     "iv_scaling_enabled": false,
-    "iv_input_pct": 14.58,
+    "iv_input_pct": 14.46,
     "iv_scale_factor": 1.0
   },
   "cards": {
@@ -67,7 +67,7 @@
         "iv_targets": [
           7859.4743
         ],
-        "actual_pct": 3.7,
+        "actual_pct": 1.06,
         "status_code": "pending",
         "status_label": "(未有結果 / 進行中)"
       },
@@ -737,7 +737,7 @@
           7991.4904,
           6939.0291
         ],
-        "actual_pct": 4.55,
+        "actual_pct": 1.88,
         "status_code": "pending",
         "status_label": "(未有結果 / 進行中)"
       },
@@ -1275,13 +1275,6 @@
       "high": 7605.57,
       "low": 7525.83,
       "close": 7603.5
-    },
-    {
-      "time": "2026-12-23",
-      "open": 7647.16,
-      "high": 7804.65,
-      "low": 7647.16,
-      "close": 7706.27
     }
   ]
 }
