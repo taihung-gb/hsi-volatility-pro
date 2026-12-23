@@ -31,7 +31,7 @@ jobs:
       - name: Build OHLC datasets & snapshots (live + original)
         run: python scripts/build_snapshot.py
 
-       - name: Commit and push data
+      - name: Commit and push data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
