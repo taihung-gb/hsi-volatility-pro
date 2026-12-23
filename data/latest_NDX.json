@@ -1,0 +1,1273 @@
+{
+  "meta": {
+    "symbol": "^NDX",
+    "source": "Yahoo Finance（即時拉取）",
+    "generated_at": "2026-12-23 18:37 HKT",
+    "start_date": "2026-12-01",
+    "end_date": "2027-01-28",
+    "num_days": 59,
+    "percent": 90.0,
+    "mode": "live",
+    "mode_label": "實盤無未來函數（開盤價錨定）",
+    "data_start": "1985-10-01",
+    "data_end": "2026-12-21",
+    "latest_close": 27897.92,
+    "sample_years": [
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "sample_count": 20,
+    "excluded_years": [],
+    "hv20_pct": 37.43,
+    "hist_median_hv_pct": 18.41,
+    "iv_scaling_enabled": false,
+    "iv_input_pct": 37.43,
+    "iv_scale_factor": 1.0
+  },
+  "cards": {
+    "up": {
+      "kind": "up",
+      "title": "升波幅",
+      "best_i": 18,
+      "best_j": 54,
+      "range_label": "12月19日 — 1月24日",
+      "predicted_pct": 2.69,
+      "iv_adjusted_pct": 2.69,
+      "sample_years_used": 20,
+      "fixed_recent5": "5/5",
+      "live": {
+        "cal_start": "2026-12-19",
+        "cal_end": "2027-01-24",
+        "anchor_date": "2026-12-21",
+        "anchor_label": "2026年12月21日 開盤價",
+        "anchor_price": 27916.1699,
+        "shifted_warning": "日曆日 12/19 非交易日，已對齊實際交易日 12/21",
+        "is_future_anchor": false,
+        "raw_targets": [
+          28667.8076
+        ],
+        "iv_targets": [
+          28667.8076
+        ],
+        "actual_pct": 0.44,
+        "status_code": "pending",
+        "status_label": "(未有結果 / 進行中)"
+      },
+      "step_levels_pct": {
+        "70": 3.85,
+        "80": 3.3,
+        "90": 2.69
+      },
+      "step_prices": {
+        "70": [
+          28990.94
+        ],
+        "80": [
+          28837.4
+        ],
+        "90": [
+          28667.11
+        ]
+      },
+      "oos": {
+        "available": true,
+        "hits": 3,
+        "total": 5,
+        "hit_rate_pct": 60.0,
+        "records": [
+          {
+            "year": 2021,
+            "picked_range": "12月20日 — 1月25日",
+            "train_threshold_pct": 2.93,
+            "actual_pct": 6.68,
+            "hit": true
+          },
+          {
+            "year": 2022,
+            "picked_range": "12月20日 — 1月25日",
+            "train_threshold_pct": 3.0,
+            "actual_pct": 8.12,
+            "hit": true
+          },
+          {
+            "year": 2023,
+            "picked_range": "12月20日 — 1月25日",
+            "train_threshold_pct": 3.07,
+            "actual_pct": 5.38,
+            "hit": true
+          },
+          {
+            "year": 2024,
+            "picked_range": "12月17日 — 1月24日",
+            "train_threshold_pct": 3.17,
+            "actual_pct": 0.27,
+            "hit": false
+          },
+          {
+            "year": 2025,
+            "picked_range": "12月20日 — 1月25日",
+            "train_threshold_pct": 3.21,
+            "actual_pct": 1.35,
+            "hit": false
+          }
+        ]
+      },
+      "overfit_risk": {
+        "level": "high",
+        "label": "高過擬合風險"
+      },
+      "history": [
+        {
+          "year": 2025,
+          "cal_range": "12-19 ~ 01-24",
+          "actual_start": "2025-12-19",
+          "actual_end": "2026-01-23",
+          "shifted": false,
+          "anchor_price": 25147.3,
+          "extreme_price": 25873.18,
+          "range_total_pct": 3.68,
+          "realized_pct": 2.89,
+          "hit": true
+        },
+        {
+          "year": 2024,
+          "cal_range": "12-19 ~ 01-24",
+          "actual_start": "2024-12-19",
+          "actual_end": "2025-01-24",
+          "shifted": false,
+          "anchor_price": 21358.79,
+          "extreme_price": 21945.48,
+          "range_total_pct": 6.85,
+          "realized_pct": 2.75,
+          "hit": true
+        },
+        {
+          "year": 2023,
+          "cal_range": "12-19 ~ 01-24",
+          "actual_start": "2023-12-19",
+          "actual_end": "2024-01-24",
+          "shifted": false,
+          "anchor_price": 16734.25,
+          "extreme_price": 17665.26,
+          "range_total_pct": 8.71,
+          "realized_pct": 5.56,
+          "hit": true
+        },
+        {
+          "year": 2022,
+          "cal_range": "12-19 ~ 01-24",
+          "actual_start": "2022-12-19",
+          "actual_end": "2023-01-24",
+          "shifted": false,
+          "anchor_price": 11243.0,
+          "extreme_price": 11918.86,
+          "range_total_pct": 11.69,
+          "realized_pct": 6.01,
+          "hit": true
+        },
+        {
+          "year": 2021,
+          "cal_range": "12-19 ~ 01-24",
+          "actual_start": "2021-12-20",
+          "actual_end": "2022-01-24",
+          "shifted": true,
+          "anchor_price": 15566.83,
+          "extreme_price": 16607.19,
+          "range_total_pct": 21.0,
+          "realized_pct": 6.68,
+          "hit": true
+        },
+        {
+          "year": 2020,
+          "cal_range": "12-19 ~ 01-24",
+          "actual_start": "2020-12-21",
+          "actual_end": "2021-01-22",
+          "shifted": true,
+          "anchor_price": 12575.6,
+          "extreme_price": 13433.69,
+          "range_total_pct": 7.69,
+          "realized_pct": 6.82,
+          "hit": true
+        },
+        {
+          "year": 2019,
+          "cal_range": "12-19 ~ 01-24",
+          "actual_start": "2019-12-19",
+          "actual_end": "2020-01-24",
+          "shifted": false,
+          "anchor_price": 8592.68,
+          "extreme_price": 9272.37,
+          "range_total_pct": 7.91,
+          "realized_pct": 7.91,
+          "hit": true
+        },
+        {
+          "year": 2018,
+          "cal_range": "12-19 ~ 01-24",
+          "actual_start": "2018-12-19",
+          "actual_end": "2019-01-24",
+          "shifted": false,
+          "anchor_price": 6480.31,
+          "extreme_price": 6816.23,
+          "range_total_pct": 15.62,
+          "realized_pct": 5.18,
+          "hit": true
+        },
+        {
+          "year": 2017,
+          "cal_range": "12-19 ~ 01-24",
+          "actual_start": "2017-12-19",
+          "actual_end": "2018-01-24",
+          "shifted": false,
+          "anchor_price": 6505.36,
+          "extreme_price": 6992.91,
+          "range_total_pct": 9.33,
+          "realized_pct": 7.49,
+          "hit": true
+        },
+        {
+          "year": 2016,
+          "cal_range": "12-19 ~ 01-24",
+          "actual_start": "2016-12-19",
+          "actual_end": "2017-01-24",
+          "shifted": false,
+          "anchor_price": 4919.16,
+          "extreme_price": 5108.22,
+          "range_total_pct": 5.24,
+          "realized_pct": 3.84,
+          "hit": true
+        },
+        {
+          "year": 2015,
+          "cal_range": "12-19 ~ 01-24",
+          "actual_start": "2015-12-21",
+          "actual_end": "2016-01-22",
+          "shifted": true,
+          "anchor_price": 4547.92,
+          "extreme_price": 4702.74,
+          "range_total_pct": 17.78,
+          "realized_pct": 3.4,
+          "hit": true
+        },
+        {
+          "year": 2014,
+          "cal_range": "12-19 ~ 01-24",
+          "actual_start": "2014-12-19",
+          "actual_end": "2015-01-23",
+          "shifted": false,
+          "anchor_price": 4272.75,
+          "extreme_price": 4322.45,
+          "range_total_pct": 5.97,
+          "realized_pct": 1.16,
+          "hit": false
+        },
+        {
+          "year": 2013,
+          "cal_range": "12-19 ~ 01-24",
+          "actual_start": "2013-12-19",
+          "actual_end": "2014-01-24",
+          "shifted": false,
+          "anchor_price": 3499.81,
+          "extreme_price": 3634.65,
+          "range_total_pct": 4.35,
+          "realized_pct": 3.85,
+          "hit": true
+        },
+        {
+          "year": 2012,
+          "cal_range": "12-19 ~ 01-24",
+          "actual_start": "2012-12-19",
+          "actual_end": "2013-01-24",
+          "shifted": false,
+          "anchor_price": 2709.61,
+          "extreme_price": 2769.31,
+          "range_total_pct": 6.57,
+          "realized_pct": 2.2,
+          "hit": false
+        },
+        {
+          "year": 2011,
+          "cal_range": "12-19 ~ 01-24",
+          "actual_start": "2011-12-19",
+          "actual_end": "2012-01-24",
+          "shifted": false,
+          "anchor_price": 2244.37,
+          "extreme_price": 2455.22,
+          "range_total_pct": 11.12,
+          "realized_pct": 9.39,
+          "hit": true
+        },
+        {
+          "year": 2010,
+          "cal_range": "12-19 ~ 01-24",
+          "actual_start": "2010-12-20",
+          "actual_end": "2011-01-24",
+          "shifted": true,
+          "anchor_price": 2225.41,
+          "extreme_price": 2331.63,
+          "range_total_pct": 5.68,
+          "realized_pct": 4.77,
+          "hit": true
+        },
+        {
+          "year": 2009,
+          "cal_range": "12-19 ~ 01-24",
+          "actual_start": "2009-12-21",
+          "actual_end": "2010-01-22",
+          "shifted": true,
+          "anchor_price": 1818.39,
+          "extreme_price": 1897.49,
+          "range_total_pct": 5.92,
+          "realized_pct": 4.35,
+          "hit": true
+        },
+        {
+          "year": 2008,
+          "cal_range": "12-19 ~ 01-24",
+          "actual_start": "2008-12-19",
+          "actual_end": "2009-01-23",
+          "shifted": false,
+          "anchor_price": 1219.65,
+          "extreme_price": 1286.08,
+          "range_total_pct": 13.15,
+          "realized_pct": 5.45,
+          "hit": true
+        },
+        {
+          "year": 2007,
+          "cal_range": "12-19 ~ 01-24",
+          "actual_start": "2007-12-19",
+          "actual_end": "2008-01-24",
+          "shifted": false,
+          "anchor_price": 2027.9,
+          "extreme_price": 2141.08,
+          "range_total_pct": 26.46,
+          "realized_pct": 5.58,
+          "hit": true
+        },
+        {
+          "year": 2006,
+          "cal_range": "12-19 ~ 01-24",
+          "actual_start": "2006-12-19",
+          "actual_end": "2007-01-24",
+          "shifted": false,
+          "anchor_price": 1776.61,
+          "extreme_price": 1847.54,
+          "range_total_pct": 6.69,
+          "realized_pct": 3.99,
+          "hit": true
+        }
+      ]
+    },
+    "down": {
+      "kind": "down",
+      "title": "跌波幅",
+      "best_i": 0,
+      "best_j": 43,
+      "range_label": "12月1日 — 1月13日",
+      "predicted_pct": 1.3,
+      "iv_adjusted_pct": 1.3,
+      "sample_years_used": 20,
+      "fixed_recent5": "4/5",
+      "live": {
+        "cal_start": "2026-12-01",
+        "cal_end": "2027-01-13",
+        "anchor_date": "2026-12-01",
+        "anchor_label": "2026年12月01日 開盤價",
+        "anchor_price": 27203.9395,
+        "shifted_warning": null,
+        "is_future_anchor": false,
+        "raw_targets": [
+          26851.0387
+        ],
+        "iv_targets": [
+          26851.0387
+        ],
+        "actual_pct": 5.43,
+        "status_code": "hit",
+        "status_label": "(已中)"
+      },
+      "step_levels_pct": {
+        "70": 1.98,
+        "80": 1.42,
+        "90": 1.3
+      },
+      "step_prices": {
+        "70": [
+          26665.3
+        ],
+        "80": [
+          26817.64
+        ],
+        "90": [
+          26850.29
+        ]
+      },
+      "oos": {
+        "available": true,
+        "hits": 3,
+        "total": 5,
+        "hit_rate_pct": 60.0,
+        "records": [
+          {
+            "year": 2021,
+            "picked_range": "12月1日 — 12月13日",
+            "train_threshold_pct": 1.31,
+            "actual_pct": 4.92,
+            "hit": true
+          },
+          {
+            "year": 2022,
+            "picked_range": "12月1日 — 12月13日",
+            "train_threshold_pct": 1.31,
+            "actual_pct": 4.97,
+            "hit": true
+          },
+          {
+            "year": 2023,
+            "picked_range": "12月1日 — 12月13日",
+            "train_threshold_pct": 1.31,
+            "actual_pct": 1.24,
+            "hit": false
+          },
+          {
+            "year": 2024,
+            "picked_range": "12月1日 — 12月13日",
+            "train_threshold_pct": 1.28,
+            "actual_pct": 0.0,
+            "hit": false
+          },
+          {
+            "year": 2025,
+            "picked_range": "12月1日 — 1月13日",
+            "train_threshold_pct": 1.29,
+            "actual_pct": 2.32,
+            "hit": true
+          }
+        ]
+      },
+      "overfit_risk": {
+        "level": "high",
+        "label": "高過擬合風險"
+      },
+      "history": [
+        {
+          "year": 2025,
+          "cal_range": "12-01 ~ 01-13",
+          "actual_start": "2025-12-01",
+          "actual_end": "2026-01-13",
+          "shifted": false,
+          "anchor_price": 25232.75,
+          "extreme_price": 24647.61,
+          "range_total_pct": 4.97,
+          "realized_pct": 2.32,
+          "hit": true
+        },
+        {
+          "year": 2024,
+          "cal_range": "12-01 ~ 01-13",
+          "actual_start": "2024-12-02",
+          "actual_end": "2025-01-13",
+          "shifted": true,
+          "anchor_price": 20971.76,
+          "extreme_price": 20538.33,
+          "range_total_pct": 7.77,
+          "realized_pct": 2.07,
+          "hit": true
+        },
+        {
+          "year": 2023,
+          "cal_range": "12-01 ~ 01-13",
+          "actual_start": "2023-12-01",
+          "actual_end": "2024-01-12",
+          "shifted": false,
+          "anchor_price": 15892.59,
+          "extreme_price": 15695.58,
+          "range_total_pct": 8.11,
+          "realized_pct": 1.24,
+          "hit": false
+        },
+        {
+          "year": 2022,
+          "cal_range": "12-01 ~ 01-13",
+          "actual_start": "2022-12-01",
+          "actual_end": "2023-01-13",
+          "shifted": false,
+          "anchor_price": 12030.24,
+          "extreme_price": 10671.19,
+          "range_total_pct": 14.01,
+          "realized_pct": 11.3,
+          "hit": true
+        },
+        {
+          "year": 2021,
+          "cal_range": "12-01 ~ 01-13",
+          "actual_start": "2021-12-01",
+          "actual_end": "2022-01-13",
+          "shifted": false,
+          "anchor_price": 16347.96,
+          "extreme_price": 15165.53,
+          "range_total_pct": 9.51,
+          "realized_pct": 7.23,
+          "hit": true
+        },
+        {
+          "year": 2020,
+          "cal_range": "12-01 ~ 01-13",
+          "actual_start": "2020-12-01",
+          "actual_end": "2021-01-13",
+          "shifted": false,
+          "anchor_price": 12387.62,
+          "extreme_price": 12226.13,
+          "range_total_pct": 7.25,
+          "realized_pct": 1.3,
+          "hit": true
+        },
+        {
+          "year": 2019,
+          "cal_range": "12-01 ~ 01-13",
+          "actual_start": "2019-12-02",
+          "actual_end": "2020-01-13",
+          "shifted": true,
+          "anchor_price": 8409.87,
+          "extreme_price": 8167.36,
+          "range_total_pct": 11.07,
+          "realized_pct": 2.88,
+          "hit": true
+        },
+        {
+          "year": 2018,
+          "cal_range": "12-01 ~ 01-13",
+          "actual_start": "2018-12-03",
+          "actual_end": "2019-01-11",
+          "shifted": true,
+          "anchor_price": 7106.84,
+          "extreme_price": 5895.12,
+          "range_total_pct": 20.56,
+          "realized_pct": 17.05,
+          "hit": true
+        },
+        {
+          "year": 2017,
+          "cal_range": "12-01 ~ 01-13",
+          "actual_start": "2017-12-01",
+          "actual_end": "2018-01-12",
+          "shifted": false,
+          "anchor_price": 6325.61,
+          "extreme_price": 6234.22,
+          "range_total_pct": 8.5,
+          "realized_pct": 1.44,
+          "hit": true
+        },
+        {
+          "year": 2016,
+          "cal_range": "12-01 ~ 01-13",
+          "actual_start": "2016-12-01",
+          "actual_end": "2017-01-13",
+          "shifted": false,
+          "anchor_price": 4806.77,
+          "extreme_price": 4721.41,
+          "range_total_pct": 7.32,
+          "realized_pct": 1.78,
+          "hit": true
+        },
+        {
+          "year": 2015,
+          "cal_range": "12-01 ~ 01-13",
+          "actual_start": "2015-12-01",
+          "actual_end": "2016-01-13",
+          "shifted": false,
+          "anchor_price": 4685.74,
+          "extreme_price": 4177.3,
+          "range_total_pct": 13.46,
+          "realized_pct": 10.85,
+          "hit": true
+        },
+        {
+          "year": 2014,
+          "cal_range": "12-01 ~ 01-13",
+          "actual_start": "2014-12-01",
+          "actual_end": "2015-01-13",
+          "shifted": false,
+          "anchor_price": 4323.95,
+          "extreme_price": 4089.09,
+          "range_total_pct": 5.95,
+          "realized_pct": 5.43,
+          "hit": true
+        },
+        {
+          "year": 2013,
+          "cal_range": "12-01 ~ 01-13",
+          "actual_start": "2013-12-02",
+          "actual_end": "2014-01-13",
+          "shifted": true,
+          "anchor_price": 3496.19,
+          "extreme_price": 3422.86,
+          "range_total_pct": 4.94,
+          "realized_pct": 2.1,
+          "hit": true
+        },
+        {
+          "year": 2012,
+          "cal_range": "12-01 ~ 01-13",
+          "actual_start": "2012-12-03",
+          "actual_end": "2013-01-11",
+          "shifted": true,
+          "anchor_price": 2697.44,
+          "extreme_price": 2598.57,
+          "range_total_pct": 5.86,
+          "realized_pct": 3.67,
+          "hit": true
+        },
+        {
+          "year": 2011,
+          "cal_range": "12-01 ~ 01-13",
+          "actual_start": "2011-12-01",
+          "actual_end": "2012-01-13",
+          "shifted": false,
+          "anchor_price": 2294.27,
+          "extreme_price": 2209.57,
+          "range_total_pct": 7.91,
+          "realized_pct": 3.69,
+          "hit": true
+        },
+        {
+          "year": 2010,
+          "cal_range": "12-01 ~ 01-13",
+          "actual_start": "2010-12-01",
+          "actual_end": "2011-01-13",
+          "shifted": false,
+          "anchor_price": 2150.64,
+          "extreme_price": 2150.64,
+          "range_total_pct": 7.45,
+          "realized_pct": 0.0,
+          "hit": false
+        },
+        {
+          "year": 2009,
+          "cal_range": "12-01 ~ 01-13",
+          "actual_start": "2009-12-01",
+          "actual_end": "2010-01-13",
+          "shifted": false,
+          "anchor_price": 1782.85,
+          "extreme_price": 1759.34,
+          "range_total_pct": 7.85,
+          "realized_pct": 1.32,
+          "hit": true
+        },
+        {
+          "year": 2008,
+          "cal_range": "12-01 ~ 01-13",
+          "actual_start": "2008-12-01",
+          "actual_end": "2009-01-13",
+          "shifted": false,
+          "anchor_price": 1185.75,
+          "extreme_price": 1091.04,
+          "range_total_pct": 17.88,
+          "realized_pct": 7.99,
+          "hit": true
+        },
+        {
+          "year": 2007,
+          "cal_range": "12-01 ~ 01-13",
+          "actual_start": "2007-12-03",
+          "actual_end": "2008-01-11",
+          "shifted": true,
+          "anchor_price": 2080.1,
+          "extreme_price": 1889.92,
+          "range_total_pct": 13.64,
+          "realized_pct": 9.14,
+          "hit": true
+        },
+        {
+          "year": 2006,
+          "cal_range": "12-01 ~ 01-13",
+          "actual_start": "2006-12-01",
+          "actual_end": "2007-01-12",
+          "shifted": false,
+          "anchor_price": 1790.63,
+          "extreme_price": 1731.71,
+          "range_total_pct": 6.58,
+          "realized_pct": 3.29,
+          "hit": true
+        }
+      ]
+    },
+    "max": {
+      "kind": "max",
+      "title": "最大波幅",
+      "best_i": 15,
+      "best_j": 58,
+      "range_label": "12月16日 — 1月28日",
+      "predicted_pct": 4.69,
+      "iv_adjusted_pct": 4.69,
+      "sample_years_used": 20,
+      "fixed_recent5": "5/5",
+      "live": {
+        "cal_start": "2026-12-16",
+        "cal_end": "2027-01-28",
+        "anchor_date": "2026-12-16",
+        "anchor_label": "2026年12月16日 開盤價",
+        "anchor_price": 26119.0996,
+        "shifted_warning": null,
+        "is_future_anchor": false,
+        "raw_targets": [
+          27343.092,
+          24895.1072
+        ],
+        "iv_targets": [
+          27343.092,
+          24895.1072
+        ],
+        "actual_pct": 7.35,
+        "status_code": "hit",
+        "status_label": "(已中)"
+      },
+      "step_levels_pct": {
+        "70": 5.24,
+        "80": 4.83,
+        "90": 4.69
+      },
+      "step_prices": {
+        "70": [
+          27487.74,
+          24750.46
+        ],
+        "80": [
+          27380.65,
+          24857.55
+        ],
+        "90": [
+          27344.09,
+          24894.11
+        ]
+      },
+      "oos": {
+        "available": true,
+        "hits": 4,
+        "total": 5,
+        "hit_rate_pct": 80.0,
+        "records": [
+          {
+            "year": 2021,
+            "picked_range": "12月17日 — 1月27日",
+            "train_threshold_pct": 4.81,
+            "actual_pct": 12.66,
+            "hit": true
+          },
+          {
+            "year": 2022,
+            "picked_range": "12月17日 — 1月27日",
+            "train_threshold_pct": 4.87,
+            "actual_pct": 8.94,
+            "hit": true
+          },
+          {
+            "year": 2023,
+            "picked_range": "12月17日 — 1月27日",
+            "train_threshold_pct": 4.92,
+            "actual_pct": 6.22,
+            "hit": true
+          },
+          {
+            "year": 2024,
+            "picked_range": "12月17日 — 1月27日",
+            "train_threshold_pct": 4.97,
+            "actual_pct": 6.66,
+            "hit": true
+          },
+          {
+            "year": 2025,
+            "picked_range": "12月17日 — 1月27日",
+            "train_threshold_pct": 5.03,
+            "actual_pct": 3.24,
+            "hit": false
+          }
+        ]
+      },
+      "overfit_risk": {
+        "level": "low",
+        "label": "樣本外穩健"
+      },
+      "history": [
+        {
+          "year": 2025,
+          "cal_range": "12-16 ~ 01-28",
+          "actual_start": "2025-12-16",
+          "actual_end": "2026-01-28",
+          "shifted": false,
+          "anchor_price": 24991.49,
+          "extreme_price": 26165.08,
+          "range_total_pct": 6.16,
+          "realized_pct": 4.7,
+          "hit": true
+        },
+        {
+          "year": 2024,
+          "cal_range": "12-16 ~ 01-28",
+          "actual_start": "2024-12-16",
+          "actual_end": "2025-01-28",
+          "shifted": false,
+          "anchor_price": 21891.36,
+          "extreme_price": 20538.33,
+          "range_total_pct": 7.77,
+          "realized_pct": 6.18,
+          "hit": true
+        },
+        {
+          "year": 2023,
+          "cal_range": "12-16 ~ 01-28",
+          "actual_start": "2023-12-18",
+          "actual_end": "2024-01-26",
+          "shifted": true,
+          "anchor_price": 16631.11,
+          "extreme_price": 17665.26,
+          "range_total_pct": 8.71,
+          "realized_pct": 6.22,
+          "hit": true
+        },
+        {
+          "year": 2022,
+          "cal_range": "12-16 ~ 01-28",
+          "actual_start": "2022-12-16",
+          "actual_end": "2023-01-27",
+          "shifted": false,
+          "anchor_price": 11313.64,
+          "extreme_price": 12248.15,
+          "range_total_pct": 14.78,
+          "realized_pct": 8.26,
+          "hit": true
+        },
+        {
+          "year": 2021,
+          "cal_range": "12-16 ~ 01-28",
+          "actual_start": "2021-12-16",
+          "actual_end": "2022-01-28",
+          "shifted": false,
+          "anchor_price": 16335.03,
+          "extreme_price": 13724.85,
+          "range_total_pct": 21.0,
+          "realized_pct": 15.98,
+          "hit": true
+        },
+        {
+          "year": 2020,
+          "cal_range": "12-16 ~ 01-28",
+          "actual_start": "2020-12-16",
+          "actual_end": "2021-01-28",
+          "shifted": false,
+          "anchor_price": 12607.87,
+          "extreme_price": 13563.7,
+          "range_total_pct": 8.74,
+          "realized_pct": 7.58,
+          "hit": true
+        },
+        {
+          "year": 2019,
+          "cal_range": "12-16 ~ 01-28",
+          "actual_start": "2019-12-16",
+          "actual_end": "2020-01-28",
+          "shifted": false,
+          "anchor_price": 8544.27,
+          "extreme_price": 9272.37,
+          "range_total_pct": 8.55,
+          "realized_pct": 8.52,
+          "hit": true
+        },
+        {
+          "year": 2018,
+          "cal_range": "12-16 ~ 01-28",
+          "actual_start": "2018-12-17",
+          "actual_end": "2019-01-28",
+          "shifted": true,
+          "anchor_price": 6571.0,
+          "extreme_price": 5895.12,
+          "range_total_pct": 15.62,
+          "realized_pct": 10.29,
+          "hit": true
+        },
+        {
+          "year": 2017,
+          "cal_range": "12-16 ~ 01-28",
+          "actual_start": "2017-12-18",
+          "actual_end": "2018-01-26",
+          "shifted": true,
+          "anchor_price": 6504.89,
+          "extreme_price": 7022.97,
+          "range_total_pct": 9.8,
+          "realized_pct": 7.96,
+          "hit": true
+        },
+        {
+          "year": 2016,
+          "cal_range": "12-16 ~ 01-28",
+          "actual_start": "2016-12-16",
+          "actual_end": "2017-01-27",
+          "shifted": false,
+          "anchor_price": 4945.04,
+          "extreme_price": 5172.43,
+          "range_total_pct": 6.56,
+          "realized_pct": 4.6,
+          "hit": false
+        },
+        {
+          "year": 2015,
+          "cal_range": "12-16 ~ 01-28",
+          "actual_start": "2015-12-16",
+          "actual_end": "2016-01-28",
+          "shifted": false,
+          "anchor_price": 4633.85,
+          "extreme_price": 3992.91,
+          "range_total_pct": 17.78,
+          "realized_pct": 13.83,
+          "hit": true
+        },
+        {
+          "year": 2014,
+          "cal_range": "12-16 ~ 01-28",
+          "actual_start": "2014-12-16",
+          "actual_end": "2015-01-28",
+          "shifted": false,
+          "anchor_price": 4122.23,
+          "extreme_price": 4322.45,
+          "range_total_pct": 5.97,
+          "realized_pct": 4.86,
+          "hit": true
+        },
+        {
+          "year": 2013,
+          "cal_range": "12-16 ~ 01-28",
+          "actual_start": "2013-12-16",
+          "actual_end": "2014-01-28",
+          "shifted": false,
+          "anchor_price": 3470.43,
+          "extreme_price": 3634.65,
+          "range_total_pct": 6.19,
+          "realized_pct": 4.73,
+          "hit": true
+        },
+        {
+          "year": 2012,
+          "cal_range": "12-16 ~ 01-28",
+          "actual_start": "2012-12-17",
+          "actual_end": "2013-01-28",
+          "shifted": true,
+          "anchor_price": 2629.76,
+          "extreme_price": 2769.31,
+          "range_total_pct": 6.57,
+          "realized_pct": 5.31,
+          "hit": true
+        },
+        {
+          "year": 2011,
+          "cal_range": "12-16 ~ 01-28",
+          "actual_start": "2011-12-16",
+          "actual_end": "2012-01-27",
+          "shifted": false,
+          "anchor_price": 2238.59,
+          "extreme_price": 2479.31,
+          "range_total_pct": 12.21,
+          "realized_pct": 10.75,
+          "hit": true
+        },
+        {
+          "year": 2010,
+          "cal_range": "12-16 ~ 01-28",
+          "actual_start": "2010-12-16",
+          "actual_end": "2011-01-28",
+          "shifted": false,
+          "anchor_price": 2205.27,
+          "extreme_price": 2336.04,
+          "range_total_pct": 6.24,
+          "realized_pct": 5.93,
+          "hit": true
+        },
+        {
+          "year": 2009,
+          "cal_range": "12-16 ~ 01-28",
+          "actual_start": "2009-12-16",
+          "actual_end": "2010-01-28",
+          "shifted": false,
+          "anchor_price": 1805.53,
+          "extreme_price": 1897.49,
+          "range_total_pct": 7.68,
+          "realized_pct": 5.09,
+          "hit": true
+        },
+        {
+          "year": 2008,
+          "cal_range": "12-16 ~ 01-28",
+          "actual_start": "2008-12-16",
+          "actual_end": "2009-01-28",
+          "shifted": false,
+          "anchor_price": 1194.82,
+          "extreme_price": 1286.08,
+          "range_total_pct": 13.15,
+          "realized_pct": 7.64,
+          "hit": true
+        },
+        {
+          "year": 2007,
+          "cal_range": "12-16 ~ 01-28",
+          "actual_start": "2007-12-17",
+          "actual_end": "2008-01-28",
+          "shifted": true,
+          "anchor_price": 2064.45,
+          "extreme_price": 1693.06,
+          "range_total_pct": 26.46,
+          "realized_pct": 17.99,
+          "hit": true
+        },
+        {
+          "year": 2006,
+          "cal_range": "12-16 ~ 01-28",
+          "actual_start": "2006-12-18",
+          "actual_end": "2007-01-26",
+          "shifted": true,
+          "anchor_price": 1812.93,
+          "extreme_price": 1731.71,
+          "range_total_pct": 6.69,
+          "realized_pct": 4.48,
+          "hit": false
+        }
+      ]
+    }
+  },
+  "candles": [
+    {
+      "time": "2026-11-06",
+      "open": 27045.26,
+      "high": 27316.09,
+      "low": 26887.69,
+      "close": 26989.99
+    },
+    {
+      "time": "2026-11-09",
+      "open": 27263.43,
+      "high": 28025.77,
+      "low": 27227.53,
+      "close": 27907.63
+    },
+    {
+      "time": "2026-11-10",
+      "open": 27649.63,
+      "high": 27990.34,
+      "low": 27421.18,
+      "close": 27740.79
+    },
+    {
+      "time": "2026-11-11",
+      "open": 28267.33,
+      "high": 28593.52,
+      "low": 28102.75,
+      "close": 28374.25
+    },
+    {
+      "time": "2026-11-12",
+      "open": 27953.91,
+      "high": 28548.55,
+      "low": 27940.58,
+      "close": 28289.19
+    },
+    {
+      "time": "2026-11-13",
+      "open": 28265.54,
+      "high": 28295.8,
+      "low": 27609.71,
+      "close": 27943.74
+    },
+    {
+      "time": "2026-11-16",
+      "open": 27543.64,
+      "high": 27621.64,
+      "low": 27149.15,
+      "close": 27197.15
+    },
+    {
+      "time": "2026-11-17",
+      "open": 27229.95,
+      "high": 27258.84,
+      "low": 26580.86,
+      "close": 27001.78
+    },
+    {
+      "time": "2026-11-18",
+      "open": 27177.41,
+      "high": 27236.12,
+      "low": 26848.92,
+      "close": 27116.26
+    },
+    {
+      "time": "2026-11-19",
+      "open": 27574.23,
+      "high": 27749.35,
+      "low": 26481.82,
+      "close": 26517.05
+    },
+    {
+      "time": "2026-11-20",
+      "open": 26184.76,
+      "high": 26429.09,
+      "low": 24910.48,
+      "close": 25028.98
+    },
+    {
+      "time": "2026-11-23",
+      "open": 26889.29,
+      "high": 27018.88,
+      "low": 26386.42,
+      "close": 26746.1
+    },
+    {
+      "time": "2026-11-24",
+      "open": 26298.14,
+      "high": 26433.6,
+      "low": 25935.47,
+      "close": 26214.17
+    },
+    {
+      "time": "2026-11-25",
+      "open": 25309.61,
+      "high": 26081.65,
+      "low": 24970.66,
+      "close": 26046.9
+    },
+    {
+      "time": "2026-11-27",
+      "open": 26479.97,
+      "high": 26757.2,
+      "low": 26166.87,
+      "close": 26726.39
+    },
+    {
+      "time": "2026-11-30",
+      "open": 26890.69,
+      "high": 27191.74,
+      "low": 26853.86,
+      "close": 27065.43
+    },
+    {
+      "time": "2026-12-01",
+      "open": 27203.94,
+      "high": 27570.93,
+      "low": 27103.38,
+      "close": 27523.77
+    },
+    {
+      "time": "2026-12-02",
+      "open": 27374.31,
+      "high": 27511.23,
+      "low": 27202.12,
+      "close": 27367.56
+    },
+    {
+      "time": "2026-12-03",
+      "open": 27307.98,
+      "high": 27747.08,
+      "low": 27260.34,
+      "close": 27610.99
+    },
+    {
+      "time": "2026-12-04",
+      "open": 27119.58,
+      "high": 27274.09,
+      "low": 26791.54,
+      "close": 26895.39
+    },
+    {
+      "time": "2026-12-07",
+      "open": 26565.42,
+      "high": 26635.73,
+      "low": 26342.65,
+      "close": 26454.18
+    },
+    {
+      "time": "2026-12-08",
+      "open": 26560.38,
+      "high": 26785.72,
+      "low": 26456.17,
+      "close": 26691.38
+    },
+    {
+      "time": "2026-12-09",
+      "open": 26573.71,
+      "high": 26914.26,
+      "low": 26352.27,
+      "close": 26852.44
+    },
+    {
+      "time": "2026-12-10",
+      "open": 26588.46,
+      "high": 26995.0,
+      "low": 25946.64,
+      "close": 25980.12
+    },
+    {
+      "time": "2026-12-11",
+      "open": 26015.51,
+      "high": 26496.61,
+      "low": 25946.83,
+      "close": 26312.85
+    },
+    {
+      "time": "2026-12-14",
+      "open": 26348.99,
+      "high": 26700.72,
+      "low": 25947.61,
+      "close": 25951.63
+    },
+    {
+      "time": "2026-12-15",
+      "open": 26196.82,
+      "high": 26245.02,
+      "low": 25725.86,
+      "close": 25728.48
+    },
+    {
+      "time": "2026-12-16",
+      "open": 26119.1,
+      "high": 26359.29,
+      "low": 25786.48,
+      "close": 26252.68
+    },
+    {
+      "time": "2026-12-17",
+      "open": 26744.61,
+      "high": 27411.28,
+      "low": 26715.66,
+      "close": 27406.29
+    },
+    {
+      "time": "2026-12-18",
+      "open": 27336.37,
+      "high": 27838.79,
+      "low": 27245.53,
+      "close": 27826.76
+    },
+    {
+      "time": "2026-12-21",
+      "open": 27916.17,
+      "high": 28038.6,
+      "low": 27682.31,
+      "close": 27897.92
+    }
+  ]
+}
