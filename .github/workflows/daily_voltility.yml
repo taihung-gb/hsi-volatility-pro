@@ -31,17 +31,22 @@ jobs:
       - name: Build OHLC datasets & snapshots (live + original)
         run: python scripts/build_snapshot.py
 
-      - name: Commit and push data
+       - name: Commit and push data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/ohlc_*.json data/latest*.json
+          shopt -s nullglob
+          FILES=(data/ohlc_*.json data/latest*.json)
+          if [ ${#FILES[@]} -eq 0 ]; then
+            echo "ERROR: No data/ohlc_*.json or data/latest*.json found"
+            exit 1
+          fi
+          git add "${FILES[@]}"
           if git diff --staged --quiet; then
             echo "No changes to commit"
           else
-            BRANCH=$(git branch --show-current)
+            BRANCH="${GITHUB_REF_NAME:-main}"
             git commit -m "chore: update daily OHLC & volatility snapshots"
             git pull --rebase --autostash origin "$BRANCH"
-            git push origin "$BRANCH"
+            git push origin "HEAD:$BRANCH"
           fi
-
