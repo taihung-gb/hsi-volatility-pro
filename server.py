@@ -13,7 +13,7 @@ from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
 
-app = FastAPI(title="波幅機率表 Pro — 恒指量化引擎")
+app = FastAPI(title="波幅機率表 Pro — 恒指量化引擎 v4")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -37,6 +37,11 @@ def clean_float(val, digits: int = 4) -> Optional[float]:
         return round(f, digits)
     except (TypeError, ValueError):
         return None
+
+
+def compact_price(val: float) -> float:
+    f = float(val)
+    return round(f, 2) if abs(f) >= 100 else round(f, 4)
 
 
 def safe_date(y: int, m: int, d: int) -> date:
@@ -432,6 +437,29 @@ def serve_index():
     if not html_path.exists():
         return HTMLResponse("<h3>找不到 index.html</h3>", status_code=404)
     return HTMLResponse(html_path.read_text(encoding="utf-8"))
+
+
+@app.get("/api/ohlc")
+def get_ohlc(symbol: str = Query("^HSI"), max_years: int = Query(60, ge=5, le=100), force_refresh: bool = Query(False)):
+    df, source_label = load_market_data(symbol, force_refresh=force_refresh)
+    cutoff_year = df.index[-1].year - max_years
+    sub = df[df.index >= f"{cutoff_year}-01-01"]
+    if sub.empty:
+        sub = df
+    hkt_now = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M HKT")
+    rows = [
+        [idx.strftime("%Y-%m-%d"), compact_price(r["Open"]), compact_price(r["High"]), compact_price(r["Low"]), compact_price(r["Close"])]
+        for idx, r in sub.iterrows()
+    ]
+    return JSONResponse({
+        "symbol": symbol,
+        "source": source_label,
+        "generated_at": hkt_now,
+        "data_start": sub.index[0].strftime("%Y-%m-%d"),
+        "data_end": sub.index[-1].strftime("%Y-%m-%d"),
+        "rows": len(rows),
+        "data": rows,
+    })
 
 
 @app.post("/api/upload_csv")

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>波幅機率表 Pro — 恒指期貨／期權量化系統</title>
+  <title>波幅機率表 Pro v4 — 純前端實時量化版</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
   <script>
@@ -35,10 +35,10 @@
         <div class="w-8 h-8 rounded-full bg-indigo-500/20 border border-indigo-400/50 flex items-center justify-center text-indigo-400 font-bold text-sm">$</div>
         <h1 class="text-base sm:text-lg font-bold tracking-wide flex items-center gap-2">
           波幅機率表
-          <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">PRO 量化版</span>
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">PRO v4 實時版</span>
         </h1>
       </div>
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2 sm:gap-3">
         <span id="sourceBadge" class="hidden sm:inline-flex text-xs px-2.5 py-1 rounded-full bg-slate-200 dark:bg-navy-800 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-navy-700">就緒</span>
         <button id="themeToggle" class="px-3 py-1.5 rounded-full bg-slate-200 dark:bg-navy-800 border border-slate-300 dark:border-navy-700 text-xs font-medium hover:border-indigo-400">🌙 深色</button>
       </div>
@@ -49,12 +49,14 @@
     <div class="flex flex-wrap items-end justify-between gap-3">
       <div>
         <h2 class="text-2xl font-bold tracking-tight">預計價位</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">支援實盤無未來函數口徑、原版極值一鍵對照快照、5 年 Walk-Forward 樣本外盲測與 IV 波動率縮放</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">純前端 JS 實時計算引擎：GitHub Pages 免開電腦即可自由修改日期、機率、剔除年份、IV 縮放與匯入期指 CSV</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <!-- 一鍵切換原版／實盤口徑對照功能鍵 -->
-        <button id="quickModeToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40 hover:bg-amber-500/25 transition cursor-pointer">
+        <button id="quickModeToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40 hover:bg-amber-500/25 transition cursor-pointer">
           ⚖️ 切換原版口徑對照
+        </button>
+        <button id="compareModesBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/40 hover:bg-sky-500/25 transition cursor-pointer">
+          🧮 雙口徑並排對比
         </button>
         <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-navy-800 border border-slate-300 dark:border-navy-700 hover:border-indigo-400">
           <span>📂 匯入期指 CSV</span>
@@ -74,7 +76,7 @@
               <option value="^NDX">^NDX（納斯達克100）</option>
               <option value="^HSCE">^HSCE（恒生國企）</option>
               <option value="^GSPC">^GSPC（標普500）</option>
-              <option value="__CUSTOM__">自訂 Yahoo 代號...</option>
+              <option value="__CUSTOM__">自訂 Yahoo 代號（需本地後端）</option>
             </select>
             <input id="customSymbol" type="text" placeholder="如 0700.HK" class="hidden w-32 rounded-lg bg-slate-50 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 px-2.5 py-2 text-sm" />
           </div>
@@ -109,7 +111,7 @@
 
       <div class="pt-4 border-t border-slate-200 dark:border-navy-700/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-center">
         <div class="lg:col-span-4">
-          <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">計算口徑（支援靜態快照即時切換）</label>
+          <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">計算口徑（即時重算）</label>
           <select id="modeSelect" class="w-full rounded-lg bg-slate-50 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 px-3 py-1.5 text-xs">
             <option value="live" selected>✅ 實盤無未來函數（開盤價 Open 錨定 + 休市順延）</option>
             <option value="original">📊 原版日內極值對照（High/Low 錨定 + 休市順延）</option>
@@ -129,11 +131,11 @@
           <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">剔除異常年份（逗號分隔）</label>
           <div class="flex items-center gap-2">
             <input id="excludeYears" type="text" placeholder="如 2008,2020" class="w-full rounded-lg bg-slate-50 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 px-2.5 py-1.5 text-xs" />
-            <button id="presetCrisisBtn" type="button" class="shrink-0 px-2 py-1.5 rounded bg-slate-200 dark:bg-navy-800 text-[11px]">剔除08/20</button>
+            <button id="presetCrisisBtn" type="button" class="shrink-0 px-2 py-1.5 rounded bg-slate-200 dark:bg-navy-800 text-[11px] hover:border-indigo-400">剔除08/20</button>
           </div>
         </div>
         <div class="lg:col-span-3">
-          <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">波動率校準（當前 IV/VHSI %）</label>
+          <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">波動率校準（當前 IV/VHSI/VXN %）</label>
           <div class="flex items-center gap-2">
             <input id="currentIv" type="number" step="0.1" placeholder="留空用 HV20" class="w-28 rounded-lg bg-slate-50 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 px-2.5 py-1.5 text-xs" />
             <label class="inline-flex items-center gap-1.5 text-xs cursor-pointer select-none">
@@ -145,14 +147,16 @@
       </div>
     </section>
 
-    <section id="metaStrip" class="hidden rounded-xl bg-white dark:bg-navy-900/70 border border-slate-200 dark:border-navy-700 px-4 py-3 text-xs flex flex-wrap gap-x-6 gap-y-2 items-center justify-between">
+    <section id="metaStrip" class="hidden rounded-xl bg-white dark:bg-navy-900/70 border border-slate-200 dark:border-navy-700 px-4 py-3 text-xs flex flex-wrap gap-x-5 gap-y-2 items-center justify-between">
       <div class="flex flex-wrap gap-x-5 gap-y-1.5">
+        <span>計算條件：<strong id="mQuerySig" class="text-sky-400 font-mono">--</strong></span>
         <span>最新收盤：<strong id="mLatestClose" class="text-indigo-400">--</strong> (<span id="mDataEnd">--</span>)</span>
         <span>有效樣本：<strong id="mSampleCount">--</strong></span>
         <span>歷史中位 HV：<strong id="mHistHv">--</strong></span>
         <span>最新 HV20：<strong id="mHv20">--</strong></span>
-        <span id="mIvFactorWrap" class="hidden">IV 縮放係數：<strong id="mIvFactor" class="text-purple-400">--</strong></span>
-        <span id="mGeneratedWrap" class="hidden">快照時間：<strong id="mGeneratedAt" class="text-slate-300">--</strong></span>
+        <span id="mIvFactorWrap" class="hidden">IV 縮放：<strong id="mIvFactor" class="text-purple-400">--</strong></span>
+        <span id="mGeneratedWrap" class="hidden">數據時間：<strong id="mGeneratedAt" class="text-slate-300">--</strong></span>
+        <span id="mElapsedWrap" class="hidden">耗時：<strong id="mElapsedMs" class="text-emerald-400 font-mono">--</strong></span>
       </div>
       <span id="mModeLabel" class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 font-medium">--</span>
     </section>
@@ -161,6 +165,7 @@
     <section id="cardsGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-5"></section>
   </main>
 
+  <!-- K 線圖彈窗 -->
   <div id="chartModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700 rounded-2xl w-full max-w-5xl shadow-2xl overflow-hidden">
       <div class="px-5 py-3.5 border-b border-slate-200 dark:border-navy-700 flex items-center justify-between">
@@ -177,6 +182,7 @@
     </div>
   </div>
 
+  <!-- 過去數據 & OOS 彈窗 -->
   <div id="historyModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700 rounded-2xl w-full max-w-5xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-3.5 border-b border-slate-200 dark:border-navy-700 flex items-center justify-between">
@@ -200,12 +206,24 @@
     </div>
   </div>
 
-<script>
-  let LAST_RESULT = null;
-  let ACTIVE_CHART = null;
-  let ACTIVE_HIST_KIND = null;
-  const $ = (id) => document.getElementById(id);
+  <!-- 雙口徑並排對比彈窗 -->
+  <div id="compareModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700 rounded-2xl w-full max-w-5xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 dark:border-navy-700 flex items-center justify-between">
+        <div>
+          <h3 id="compareModalTitle" class="font-bold text-base">實盤開盤價口徑 vs 原版日內極值口徑 — 並排對比</h3>
+          <p id="compareModalSub" class="text-xs text-slate-400 mt-0.5"></p>
+        </div>
+        <button onclick="closeModal('compareModal')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-navy-800 text-xs">✕ 關閉</button>
+      </div>
+      <div class="p-4 overflow-auto flex-1">
+        <div id="compareBody"></div>
+      </div>
+    </div>
+  </div>
 
+<script>
+  const MS_PER_DAY = 86400000;
   const STATIC_CODE_MAP = {
     '^HSI': 'HSI',
     '^NDX': 'NDX',
@@ -213,93 +231,844 @@
     '^GSPC': 'GSPC',
   };
 
+  let LAST_RESULT = null;
+  let ACTIVE_CHART = null;
+  let ACTIVE_HIST_KIND = null;
+  const OHLC_CACHE = new Map();        // symbol -> normalized typed-array dataset
+  const BROWSER_CSV_DATASETS = new Map(); // "CSV:name" -> normalized typed-array dataset
+
+  const $ = (id) => document.getElementById(id);
+
+  const IS_STATIC_HOST = (
+    location.hostname.endsWith('github.io') ||
+    location.protocol === 'file:'
+  );
+
+  // =========================================================
+  // 1. 日期與數值工具（全程 UTC 整數天，消除夏令時偏移誤差）
+  // =========================================================
+  function ymdToDay(y, m, d) {
+    return Math.floor(Date.UTC(y, m - 1, d) / MS_PER_DAY);
+  }
+  function isoToDay(iso) {
+    return ymdToDay(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)), Number(iso.slice(8, 10)));
+  }
+  function dayToYmd(dayNum) {
+    const dt = new Date(dayNum * MS_PER_DAY);
+    return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() };
+  }
+  function dayToIso(dayNum) {
+    const { y, m, d } = dayToYmd(dayNum);
+    return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  }
+  function daysInMonth(y, m) {
+    return new Date(Date.UTC(y, m, 0)).getUTCDate();
+  }
+  function safeDay(y, m, d) {
+    return ymdToDay(y, m, Math.min(d, daysInMonth(y, m)));
+  }
+  function roundNum(val, digits = 4) {
+    if (val === null || val === undefined || !Number.isFinite(val)) return null;
+    const p = Math.pow(10, digits);
+    return Math.round((val + Number.EPSILON) * p) / p;
+  }
+  function fmtNum(n, digits = 4) {
+    if (n === null || n === undefined || Number.isNaN(n)) return '--';
+    return Number(n).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  }
+  function searchLeft(arr, target) {
+    let lo = 0, hi = arr.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (arr[mid] < target) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  }
+  function searchRight(arr, target) {
+    let lo = 0, hi = arr.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (arr[mid] <= target) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  }
+  function parseParamsFromUI() {
+    const sym = $('symbolSelect').value === '__CUSTOM__'
+      ? $('customSymbol').value.trim()
+      : $('symbolSelect').value;
+    const startDate = $('startDate').value;
+    const endDate = $('endDate').value;
+    const percent = parseFloat($('percentSelect').value);
+    const mode = $('modeSelect').value;
+    const lookbackYears = parseInt($('lookbackSelect').value, 10);
+    const excludeYears = $('excludeYears').value.trim();
+    const ivRaw = $('currentIv').value.trim();
+    const currentIv = ivRaw !== '' ? parseFloat(ivRaw) : null;
+    const ivScaling = $('ivScalingToggle').checked;
+    return { symbol: sym, startDate, endDate, percent, mode, lookbackYears, excludeYears, currentIv, ivScaling };
+  }
+
+  // =========================================================
+  // 2. OHLC 數據正規化、JSON 載入與瀏覽器端 CSV 解析
+  // =========================================================
+  function buildDataset(symbol, source, generatedAt, rawRows) {
+    // rawRows: [[dayNum, o, h, l, c], ...]
+    const valid = [];
+    for (let i = 0; i < rawRows.length; i++) {
+      const r = rawRows[i];
+      const dayNum = r[0], o = r[1], h = r[2], l = r[3], c = r[4];
+      if (
+        Number.isFinite(dayNum) &&
+        Number.isFinite(o) && o > 0 &&
+        Number.isFinite(h) && h > 0 &&
+        Number.isFinite(l) && l > 0 &&
+        Number.isFinite(c) && c > 0
+      ) {
+        valid.push(r);
+      }
+    }
+    valid.sort((a, b) => a[0] - b[0]);
+
+    // 依交易日去重，保留最後一筆
+    const dedup = [];
+    for (let i = 0; i < valid.length; i++) {
+      if (dedup.length > 0 && dedup[dedup.length - 1][0] === valid[i][0]) {
+        dedup[dedup.length - 1] = valid[i];
+      } else {
+        dedup.push(valid[i]);
+      }
+    }
+    if (dedup.length < 120) {
+      throw new Error(`有效交易日僅 ${dedup.length} 天（最少需 120 天），無法進行統計。`);
+    }
+
+    const n = dedup.length;
+    const days = new Int32Array(n);
+    const isoDates = new Array(n);
+    const opens = new Float64Array(n);
+    const highs = new Float64Array(n);
+    const lows = new Float64Array(n);
+    const closes = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      const r = dedup[i];
+      days[i] = r[0];
+      isoDates[i] = dayToIso(r[0]);
+      opens[i] = r[1];
+      highs[i] = r[2];
+      lows[i] = r[3];
+      closes[i] = r[4];
+    }
+    return { symbol, source, generated_at: generatedAt, length: n, days, isoDates, opens, highs, lows, closes };
+  }
+
+  function splitCsvLine(line) {
+    const out = [];
+    let cur = '';
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQuotes && line[i + 1] === '"') {
+          cur += '"';
+          i++;
+        } else {
+          inQuotes = !inQuotes;
+        }
+      } else if (ch === ',' && !inQuotes) {
+        out.push(cur.trim());
+        cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    out.push(cur.trim());
+    return out;
+  }
+
+  function parseCsvDateToDay(raw) {
+    if (!raw) return NaN;
+    const s = raw.trim();
+    if (/^\d+(\.\d+)?$/.test(s)) {
+      const num = Number(s);
+      const ms = num > 1e11 ? num : num * 1000;
+      const dt = new Date(ms);
+      if (Number.isNaN(dt.getTime())) return NaN;
+      return ymdToDay(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
+    }
+    const m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+    if (m) return ymdToDay(Number(m[1]), Number(m[2]), Number(m[3]));
+    const dt = new Date(s);
+    if (Number.isNaN(dt.getTime())) return NaN;
+    return ymdToDay(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
+  }
+
+  function parseCsvToDataset(text, name) {
+    const clean = text.replace(/^\uFEFF/, '');
+    const lines = clean.split(/\r?\n/).filter(l => l.trim().length > 0);
+    if (lines.length < 121) throw new Error('CSV 有效行數不足 120 根日線，請匯入更長周期數據。');
+
+    const headers = splitCsvLine(lines[0]).map(h => h.toLowerCase());
+    const dateIdx = headers.findIndex(h => ['time', 'date', 'datetime', 'timestamp'].includes(h));
+    const oIdx = headers.indexOf('open');
+    const hIdx = headers.indexOf('high');
+    const lIdx = headers.indexOf('low');
+    const cIdx = headers.indexOf('close');
+    if (dateIdx < 0 || oIdx < 0 || hIdx < 0 || lIdx < 0 || cIdx < 0) {
+      throw new Error('CSV 必須包含 time/date 及 open, high, low, close 欄位（支援 TradingView 直接匯出格式）。');
+    }
+
+    const rawRows = [];
+    for (let i = 1; i < lines.length; i++) {
+      const cols = splitCsvLine(lines[i]);
+      const dayNum = parseCsvDateToDay(cols[dateIdx]);
+      const o = parseFloat(cols[oIdx]);
+      const h = parseFloat(cols[hIdx]);
+      const l = parseFloat(cols[lIdx]);
+      const c = parseFloat(cols[cIdx]);
+      if (Number.isFinite(dayNum) && o > 0 && h > 0 && l > 0 && c > 0) {
+        rawRows.push([dayNum, o, h, l, c]);
+      }
+    }
+    const cleanName = (name || 'CUSTOM').replace(/\.csv$/i, '').trim().slice(0, 24) || 'CUSTOM';
+    const key = `CSV:${cleanName}`;
+    const now = new Date();
+    const ts = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} 本地`;
+    const ds = buildDataset(key, '瀏覽器匯入 CSV（純前端實時計算）', ts, rawRows);
+    BROWSER_CSV_DATASETS.set(key, ds);
+    return ds;
+  }
+
+  async function loadOhlcDataset(sym) {
+    if (BROWSER_CSV_DATASETS.has(sym)) return BROWSER_CSV_DATASETS.get(sym);
+    if (OHLC_CACHE.has(sym)) return OHLC_CACHE.get(sym);
+
+    const code = STATIC_CODE_MAP[sym];
+    if (!code) throw new Error(`純前端模式尚未收錄 ${sym} 嘅 OHLC 檔案。`);
+
+    const url = `./data/ohlc_${code}.json`;
+    const resp = await fetch(url, { cache: 'no-store' });
+    if (!resp.ok) {
+      throw new Error(`OHLC_NOT_FOUND:${url}`);
+    }
+    const payload = await resp.json();
+    const rawRows = (payload.data || []).map(r => [isoToDay(r[0]), Number(r[1]), Number(r[2]), Number(r[3]), Number(r[4])]);
+    const ds = buildDataset(
+      payload.symbol || sym,
+      `純前端 JS 實時計算（${payload.source || 'Yahoo Finance'} OHLC）`,
+      payload.generated_at || '',
+      rawRows
+    );
+    OHLC_CACHE.set(sym, ds);
+    return ds;
+  }
+
+  // =========================================================
+  // 3. 純前端量化引擎（與 server.py v3/v4 演算法完全一致）
+  // =========================================================
+  function sampleStd(arr, startIdx, endIdx) {
+    const n = endIdx - startIdx;
+    if (n < 2) return NaN;
+    let sum = 0;
+    for (let i = startIdx; i < endIdx; i++) sum += arr[i];
+    const mean = sum / n;
+    let ss = 0;
+    for (let i = startIdx; i < endIdx; i++) {
+      const d = arr[i] - mean;
+      ss += d * d;
+    }
+    return Math.sqrt(ss / (n - 1));
+  }
+
+  function computeVolatilityStats(ds, candidateYears) {
+    const n = ds.length;
+    const logRets = new Float64Array(n - 1);
+    const byYear = new Map();
+    for (let i = 1; i < n; i++) {
+      const r = Math.log(ds.closes[i] / ds.closes[i - 1]);
+      logRets[i - 1] = r;
+      const yr = dayToYmd(ds.days[i]).y;
+      let bucket = byYear.get(yr);
+      if (!bucket) {
+        bucket = [];
+        byYear.set(yr, bucket);
+      }
+      bucket.push(r);
+    }
+
+    let hv20 = null;
+    if (n >= 22) {
+      hv20 = roundNum(sampleStd(logRets, logRets.length - 20, logRets.length) * Math.sqrt(252) * 100, 2);
+    }
+
+    const sampleHvs = [];
+    for (const y of candidateYears) {
+      const bucket = byYear.get(y);
+      if (bucket && bucket.length >= 40) {
+        sampleHvs.push(sampleStd(bucket, 0, bucket.length) * Math.sqrt(252) * 100);
+      }
+    }
+    let histMedianHv = null;
+    if (sampleHvs.length > 0) {
+      sampleHvs.sort((a, b) => a - b);
+      const mid = Math.floor(sampleHvs.length / 2);
+      histMedianHv = roundNum(
+        sampleHvs.length % 2 === 1 ? sampleHvs[mid] : (sampleHvs[mid - 1] + sampleHvs[mid]) / 2,
+        2
+      );
+    }
+    return { hv20, histMedianHv };
+  }
+
+  function quantileFromScratch(scratch, cnt, q) {
+    // 原地插入排序（針對樣本數 nYears <= 60 無任何堆記憶體配置，速度極快）
+    for (let a = 1; a < cnt; a++) {
+      const key = scratch[a];
+      let b = a - 1;
+      while (b >= 0 && scratch[b] > key) {
+        scratch[b + 1] = scratch[b];
+        b--;
+      }
+      scratch[b + 1] = key;
+    }
+    const pos = q * (cnt - 1);
+    const lo = Math.floor(pos);
+    const hi = Math.ceil(pos);
+    const frac = pos - lo;
+    return scratch[lo] * (1 - frac) + scratch[hi] * frac;
+  }
+
+  function findBestColumnQuantile(mat, nYears, nPairs, maxY, q, minValid, scratch) {
+    let bestCol = -1;
+    let bestVal = -Infinity;
+    for (let p = 0; p < nPairs; p++) {
+      const base = p * nYears;
+      let cnt = 0;
+      for (let y = 0; y < maxY; y++) {
+        const v = mat[base + y];
+        if (!Number.isNaN(v)) scratch[cnt++] = v;
+      }
+      if (cnt < minValid) continue;
+      const qv = quantileFromScratch(scratch, cnt, q);
+      if (qv > bestVal) {
+        bestVal = qv;
+        bestCol = p;
+      }
+    }
+    return { bestCol, bestVal };
+  }
+
+  function analyzeWithJS(ds, params) {
+    const t0 = performance.now();
+    const { startDate, endDate, percent, mode, lookbackYears, excludeYears, currentIv, ivScaling } = params;
+    if (!startDate || !endDate) throw new Error('請選擇 Start Date 及 End Date。');
+    const sDay = isoToDay(startDate);
+    const eDay = isoToDay(endDate);
+    const sYmd = dayToYmd(sDay);
+    const numDays = eDay - sDay + 1;
+    if (numDays < 2 || numDays > 180) {
+      throw new Error(`區間天數須介於 2 至 180 天之間（目前為 ${numDays} 天）。`);
+    }
+
+    const nTotal = ds.length;
+    const days = ds.days;
+    const opens = ds.opens;
+    const highs = ds.highs;
+    const lows = ds.lows;
+    const closes = ds.closes;
+    const firstDay = days[0];
+    const latestDay = days[nTotal - 1];
+    const firstYear = dayToYmd(firstDay).y;
+
+    const exclSet = new Set();
+    if (excludeYears) {
+      excludeYears.replace(/，/g, ',').split(',').forEach(tok => {
+        const t = tok.trim();
+        if (/^\d+$/.test(t)) exclSet.add(parseInt(t, 10));
+      });
+    }
+
+    let candidateYears = [];
+    for (let y = firstYear; y < sYmd.y; y++) {
+      const winStart = safeDay(y, sYmd.m, sYmd.d);
+      const winEnd = winStart + numDays - 1;
+      if (winStart >= firstDay && winEnd <= latestDay && !exclSet.has(y)) {
+        candidateYears.push(y);
+      }
+    }
+    if (lookbackYears < 60 && candidateYears.length > lookbackYears) {
+      candidateYears = candidateYears.slice(-lookbackYears);
+    }
+    if (candidateYears.length < 3) {
+      throw new Error(`符合條件的完整歷史樣本僅 ${candidateYears.length} 年（最少需 3 年）。`);
+    }
+
+    const nYears = candidateYears.length;
+    const nPairs = (numDays * (numDays - 1)) / 2;
+    const triI = new Int32Array(nPairs);
+    const triJ = new Int32Array(nPairs);
+    let ptr = 0;
+    for (let i = 0; i < numDays; i++) {
+      for (let j = i + 1; j < numDays; j++) {
+        triI[ptr] = i;
+        triJ[ptr] = j;
+        ptr++;
+      }
+    }
+
+    // 採用 pair-major 佈局（p * nYears + yIdx），讓分位數與 OOS 迴圈讀取完全連續記憶體
+    const retUp = new Float64Array(nPairs * nYears);
+    const retDown = new Float64Array(nPairs * nYears);
+    const retMax = new Float64Array(nPairs * nYears);
+    retUp.fill(NaN);
+    retDown.fill(NaN);
+    retMax.fill(NaN);
+
+    const yearMeta = new Array(nYears);
+    let rmaxBuf = new Float64Array(0);
+    let rminBuf = new Float64Array(0);
+    const isLive = mode === 'live';
+
+    for (let yIdx = 0; yIdx < nYears; yIdx++) {
+      const y = candidateYears[yIdx];
+      const baseDay = safeDay(y, sYmd.m, sYmd.d);
+      const idxStart = new Int32Array(numDays);
+      const idxEnd = new Int32Array(numDays);
+      const validStart = new Uint8Array(numDays);
+      const validEnd = new Uint8Array(numDays);
+
+      let sMin = 0x7fffffff;
+      let eMax = -1;
+      for (let k = 0; k < numDays; k++) {
+        const calDay = baseDay + k;
+        const iS = searchLeft(days, calDay);
+        const iE = searchRight(days, calDay) - 1;
+        idxStart[k] = iS;
+        idxEnd[k] = iE;
+        const vS = (iS < nTotal && (days[Math.min(iS, nTotal - 1)] - calDay) <= 10) ? 1 : 0;
+        const vE = (iE >= 0 && (calDay - days[Math.max(iE, 0)]) <= 10) ? 1 : 0;
+        validStart[k] = vS;
+        validEnd[k] = vE;
+        if (vS && iS < sMin) sMin = iS;
+        if (vE && iE > eMax) eMax = iE;
+      }
+
+      yearMeta[yIdx] = { year: y, baseDay, idxStart, idxEnd };
+      if (eMax < sMin || sMin >= nTotal) continue;
+
+      const m = eMax - sMin + 1;
+      if (rmaxBuf.length < m * m) {
+        rmaxBuf = new Float64Array(m * m);
+        rminBuf = new Float64Array(m * m);
+      }
+      for (let a = 0; a < m; a++) {
+        let curMax = highs[sMin + a];
+        let curMin = lows[sMin + a];
+        const rowOff = a * m;
+        rmaxBuf[rowOff + a] = curMax;
+        rminBuf[rowOff + a] = curMin;
+        for (let b = a + 1; b < m; b++) {
+          const hv = highs[sMin + b];
+          const lv = lows[sMin + b];
+          if (hv > curMax) curMax = hv;
+          if (lv < curMin) curMin = lv;
+          rmaxBuf[rowOff + b] = curMax;
+          rminBuf[rowOff + b] = curMin;
+        }
+      }
+
+      for (let p = 0; p < nPairs; p++) {
+        const i = triI[p];
+        const j = triJ[p];
+        if (!validStart[i] || !validEnd[j]) continue;
+        const absStart = idxStart[i];
+        const aIdx = absStart - sMin;
+        const bIdx = idxEnd[j] - sMin;
+        if (aIdx < 0 || bIdx < aIdx || bIdx >= m) continue;
+
+        const maxH = rmaxBuf[aIdx * m + bIdx];
+        const minL = rminBuf[aIdx * m + bIdx];
+        const off = p * nYears + yIdx;
+
+        if (isLive) {
+          const anc = opens[absStart];
+          retUp[off] = (maxH - anc) / anc;
+          retDown[off] = (anc - minL) / anc;
+          retMax[off] = Math.max(maxH - anc, anc - minL) / anc;
+        } else {
+          const ancL = lows[absStart];
+          const ancH = highs[absStart];
+          retUp[off] = (maxH - ancL) / ancL;
+          retDown[off] = (ancH - minL) / ancH;
+          retMax[off] = Math.max(maxH - ancL, ancL - minL) / ancL;
+        }
+      }
+    }
+
+    const { hv20, histMedianHv } = computeVolatilityStats(ds, candidateYears);
+    const ivRef = (currentIv !== null && Number.isFinite(currentIv) && currentIv > 0) ? currentIv : hv20;
+    const ivScale = (ivScaling && ivRef && histMedianHv && histMedianHv > 0)
+      ? Math.max(0.5, Math.min(2.0, ivRef / histMedianHv))
+      : 1.0;
+
+    const q = (100 - percent) / 100;
+    const scratch = new Float64Array(nYears);
+    const specs = [
+      ['up', '升波幅', retUp],
+      ['down', '跌波幅', retDown],
+      ['max', '最大波幅', retMax],
+    ];
+    const cards = {};
+
+    for (const [kind, title, mat] of specs) {
+      const { bestCol, bestVal } = findBestColumnQuantile(mat, nYears, nPairs, nYears, q, 3, scratch);
+      if (bestCol < 0 || !Number.isFinite(bestVal)) {
+        throw new Error(`${title} 無有效統計結果，請調整日期或參數。`);
+      }
+      const iOff = triI[bestCol];
+      const jOff = triJ[bestCol];
+      const bestTh = bestVal;
+
+      // 階梯分位數 70% / 80% / 90%
+      const colOff = bestCol * nYears;
+      let colCnt = 0;
+      for (let y = 0; y < nYears; y++) {
+        const v = mat[colOff + y];
+        if (!Number.isNaN(v)) scratch[colCnt++] = v;
+      }
+      const stepLevels = {};
+      for (const pLvl of [70, 80, 90]) {
+        const lvlQ = (100 - pLvl) / 100;
+        stepLevels[String(pLvl)] = roundNum(quantileFromScratch(scratch, colCnt, lvlQ) * 100, 2);
+      }
+
+      // Live window evaluation
+      const calStart = sDay + iOff;
+      const calEnd = sDay + jOff;
+      const calStartIso = dayToIso(calStart);
+      const calEndIso = dayToIso(calEnd);
+      const calStartYmd = dayToYmd(calStart);
+      const calEndYmd = dayToYmd(calEnd);
+
+      let shiftedWarning = null;
+      let isFutureAnchor = false;
+      let anchorDay, anchorPrice, anchorLabel;
+
+      if (calStart > latestDay) {
+        isFutureAnchor = true;
+        anchorDay = latestDay;
+        anchorPrice = closes[nTotal - 1];
+        anchorLabel = `尚未到達 ${calStartIso}（暫以 ${dayToIso(latestDay)} 收盤價模擬）`;
+      } else {
+        const idxA = searchLeft(days, calStart);
+        if (idxA >= nTotal) {
+          isFutureAnchor = true;
+          anchorDay = latestDay;
+          anchorPrice = closes[nTotal - 1];
+          anchorLabel = `${calStartIso} 後尚無開市日（暫以最新收盤價模擬）`;
+        } else {
+          anchorDay = days[idxA];
+          const aYmd = dayToYmd(anchorDay);
+          const dateStr = `${aYmd.y}年${String(aYmd.m).padStart(2, '0')}月${String(aYmd.d).padStart(2, '0')}日`;
+          if (isLive) {
+            anchorPrice = opens[idxA];
+            anchorLabel = `${dateStr} 開盤價`;
+          } else if (kind === 'down') {
+            anchorPrice = highs[idxA];
+            anchorLabel = `${dateStr} 最高價`;
+          } else {
+            anchorPrice = lows[idxA];
+            anchorLabel = `${dateStr} 最低價`;
+          }
+        }
+        if (!isFutureAnchor && anchorDay !== calStart) {
+          const aYmd = dayToYmd(anchorDay);
+          shiftedWarning = `日曆日 ${String(calStartYmd.m).padStart(2, '0')}/${String(calStartYmd.d).padStart(2, '0')} 非交易日，已順延對齊實際交易日 ${String(aYmd.m).padStart(2, '0')}/${String(aYmd.d).padStart(2, '0')}`;
+        }
+      }
+
+      const effTh = ivScaling ? bestTh * ivScale : bestTh;
+      let rawTargets, ivTargets;
+      if (kind === 'up') {
+        rawTargets = [roundNum(anchorPrice * (1 + bestTh), 4)];
+        ivTargets = [roundNum(anchorPrice * (1 + effTh), 4)];
+      } else if (kind === 'down') {
+        rawTargets = [roundNum(anchorPrice * (1 - bestTh), 4)];
+        ivTargets = [roundNum(anchorPrice * (1 - effTh), 4)];
+      } else {
+        rawTargets = [roundNum(anchorPrice * (1 + bestTh), 4), roundNum(anchorPrice * (1 - bestTh), 4)];
+        ivTargets = [roundNum(anchorPrice * (1 + effTh), 4), roundNum(anchorPrice * (1 - effTh), 4)];
+      }
+
+      let actualPct = 0.0;
+      let statusCode = 'pending';
+      let statusLabel = '(未有結果)';
+      if (isFutureAnchor) {
+        statusCode = 'future';
+        statusLabel = '(未到達基準日 — 模擬)';
+      } else {
+        const idxS = searchLeft(days, anchorDay);
+        const idxE = searchRight(days, Math.min(calEnd, latestDay)) - 1;
+        if (idxE >= idxS) {
+          let segH = -Infinity, segL = Infinity;
+          for (let k = idxS; k <= idxE; k++) {
+            if (highs[k] > segH) segH = highs[k];
+            if (lows[k] < segL) segL = lows[k];
+          }
+          let actualVal;
+          if (kind === 'up') actualVal = Math.max(0, (segH - anchorPrice) / anchorPrice);
+          else if (kind === 'down') actualVal = Math.max(0, (anchorPrice - segL) / anchorPrice);
+          else actualVal = Math.max(Math.abs(segH - anchorPrice), Math.abs(anchorPrice - segL)) / anchorPrice;
+
+          actualPct = actualVal * 100;
+          if (actualVal >= bestTh) {
+            statusCode = 'hit';
+            statusLabel = '(已中)';
+          } else if (latestDay >= calEnd) {
+            statusCode = 'missed';
+            statusLabel = '(未中 / 已結束)';
+          } else {
+            statusCode = 'pending';
+            statusLabel = '(未有結果 / 進行中)';
+          }
+        }
+      }
+
+      // 歷年明細
+      const historyRows = [];
+      for (let yIdx = 0; yIdx < nYears; yIdx++) {
+        const val = mat[colOff + yIdx];
+        if (Number.isNaN(val)) continue;
+        const meta = yearMeta[yIdx];
+        const iS = meta.idxStart[iOff];
+        const iE = meta.idxEnd[jOff];
+        if (iE < iS) continue;
+
+        const dS = days[iS];
+        const dE = days[iE];
+        const cS = meta.baseDay + iOff;
+        const cE = meta.baseDay + jOff;
+        const cSYmd = dayToYmd(cS);
+        const cEYmd = dayToYmd(cE);
+
+        let segH = -Infinity, segL = Infinity;
+        for (let k = iS; k <= iE; k++) {
+          if (highs[k] > segH) segH = highs[k];
+          if (lows[k] < segL) segL = lows[k];
+        }
+        const anc = isLive ? opens[iS] : (kind === 'down' ? highs[iS] : lows[iS]);
+        const extreme = kind === 'up'
+          ? segH
+          : (kind === 'down' ? segL : (Math.abs(segH - anc) >= Math.abs(anc - segL) ? segH : segL));
+
+        historyRows.push({
+          year: meta.year,
+          cal_range: `${String(cSYmd.m).padStart(2, '0')}-${String(cSYmd.d).padStart(2, '0')} ~ ${String(cEYmd.m).padStart(2, '0')}-${String(cEYmd.d).padStart(2, '0')}`,
+          actual_start: dayToIso(dS),
+          actual_end: dayToIso(dE),
+          shifted: dS !== cS,
+          anchor_price: roundNum(anc, 2),
+          extreme_price: roundNum(extreme, 2),
+          range_total_pct: roundNum(((segH - segL) / segL) * 100, 2),
+          realized_pct: roundNum(val * 100, 2),
+          hit: val >= bestTh,
+        });
+      }
+      historyRows.sort((a, b) => b.year - a.year);
+
+      // 5 年 Walk-Forward 樣本外（OOS）盲測
+      let oosInfo;
+      if (nYears < 8) {
+        oosInfo = {
+          available: false,
+          reason: `完整歷史樣本僅 ${nYears} 年（需至少 8 年方可進行 5 年樣本外盲測）`,
+          hits: 0,
+          total: 0,
+          hit_rate_pct: null,
+          records: [],
+        };
+      } else {
+        const testN = Math.min(5, nYears - 5);
+        const records = [];
+        let hits = 0;
+        for (let t = nYears - testN; t < nYears; t++) {
+          const minV = Math.max(3, Math.min(5, t));
+          const { bestCol: oosCol, bestVal: trainTh } = findBestColumnQuantile(mat, nYears, nPairs, t, q, minV, scratch);
+          if (oosCol < 0 || !Number.isFinite(trainTh)) continue;
+          const actualVal = mat[oosCol * nYears + t];
+          if (Number.isNaN(actualVal)) continue;
+
+          const isHit = actualVal >= trainTh;
+          if (isHit) hits++;
+          const yr = candidateYears[t];
+          const bDay = safeDay(yr, sYmd.m, sYmd.d);
+          const d1 = dayToYmd(bDay + triI[oosCol]);
+          const d2 = dayToYmd(bDay + triJ[oosCol]);
+          records.push({
+            year: yr,
+            picked_range: `${d1.m}月${d1.d}日 — ${d2.m}月${d2.d}日`,
+            train_threshold_pct: roundNum(trainTh * 100, 2),
+            actual_pct: roundNum(actualVal * 100, 2),
+            hit: isHit,
+          });
+        }
+        const total = records.length;
+        oosInfo = {
+          available: total > 0,
+          hits,
+          total,
+          hit_rate_pct: total > 0 ? roundNum((hits / total) * 100, 1) : null,
+          records,
+        };
+      }
+
+      const recent5 = historyRows.slice(0, 5);
+      const recent5Hits = recent5.filter(r => r.hit).length;
+
+      const stepPrices = {};
+      for (const [lvlStr, pctVal] of Object.entries(stepLevels)) {
+        const ratio = pctVal / 100;
+        if (kind === 'up') stepPrices[lvlStr] = [roundNum(anchorPrice * (1 + ratio), 2)];
+        else if (kind === 'down') stepPrices[lvlStr] = [roundNum(anchorPrice * (1 - ratio), 2)];
+        else stepPrices[lvlStr] = [roundNum(anchorPrice * (1 + ratio), 2), roundNum(anchorPrice * (1 - ratio), 2)];
+      }
+
+      const oosRate = oosInfo.hit_rate_pct;
+      let riskLevel = 'unknown', riskText = '樣本不足無法驗證';
+      if (oosRate !== null) {
+        if (percent - oosRate <= 12) { riskLevel = 'low'; riskText = '樣本外穩健'; }
+        else if (percent - oosRate <= 28) { riskLevel = 'medium'; riskText = '中度過擬合衰減'; }
+        else { riskLevel = 'high'; riskText = '高過擬合風險'; }
+      }
+
+      cards[kind] = {
+        kind,
+        title,
+        best_i: iOff,
+        best_j: jOff,
+        range_label: `${calStartYmd.m}月${calStartYmd.d}日 — ${calEndYmd.m}月${calEndYmd.d}日`,
+        predicted_pct: roundNum(bestTh * 100, 2),
+        iv_adjusted_pct: roundNum(bestTh * ivScale * 100, 2),
+        sample_years_used: historyRows.length,
+        fixed_recent5: `${recent5Hits}/${recent5.length}`,
+        live: {
+          cal_start: calStartIso,
+          cal_end: calEndIso,
+          anchor_date: dayToIso(anchorDay),
+          anchor_label: anchorLabel,
+          anchor_price: roundNum(anchorPrice, 4),
+          shifted_warning: shiftedWarning,
+          is_future_anchor: isFutureAnchor,
+          raw_targets: rawTargets,
+          iv_targets: ivTargets,
+          actual_pct: roundNum(actualPct, 2),
+          status_code: statusCode,
+          status_label: statusLabel,
+        },
+        step_levels_pct: stepLevels,
+        step_prices: stepPrices,
+        oos: oosInfo,
+        overfit_risk: { level: riskLevel, label: riskText },
+        history: historyRows,
+      };
+    }
+
+    // K 線窗格
+    const chartStart = sDay - 25;
+    const chartEnd = Math.min(eDay + 10, latestDay);
+    const cStartIdx = searchLeft(days, chartStart);
+    const cEndIdx = searchRight(days, chartEnd) - 1;
+    const candles = [];
+    if (cEndIdx >= cStartIdx) {
+      for (let k = cStartIdx; k <= cEndIdx; k++) {
+        candles.push({
+          time: ds.isoDates[k],
+          open: roundNum(opens[k], 2),
+          high: roundNum(highs[k], 2),
+          low: roundNum(lows[k], 2),
+          close: roundNum(closes[k], 2),
+        });
+      }
+    } else {
+      for (let k = Math.max(0, nTotal - 60); k < nTotal; k++) {
+        candles.push({
+          time: ds.isoDates[k],
+          open: roundNum(opens[k], 2),
+          high: roundNum(highs[k], 2),
+          low: roundNum(lows[k], 2),
+          close: roundNum(closes[k], 2),
+        });
+      }
+    }
+
+    const elapsedMs = Math.round(performance.now() - t0);
+    return {
+      meta: {
+        symbol: ds.symbol,
+        source: ds.source,
+        engine: 'browser-js',
+        elapsed_ms: elapsedMs,
+        generated_at: ds.generated_at,
+        start_date: startDate,
+        end_date: endDate,
+        num_days: numDays,
+        percent,
+        mode,
+        mode_label: isLive ? '實盤無未來函數（開盤價錨定）' : '原版日內極值對照（High/Low）',
+        data_start: ds.isoDates[0],
+        data_end: ds.isoDates[nTotal - 1],
+        latest_close: roundNum(closes[nTotal - 1], 2),
+        sample_years: candidateYears,
+        sample_count: nYears,
+        excluded_years: Array.from(exclSet).sort((a, b) => a - b),
+        hv20_pct: hv20,
+        hist_median_hv_pct: histMedianHv,
+        iv_scaling_enabled: ivScaling,
+        iv_input_pct: roundNum(ivRef, 2),
+        iv_scale_factor: roundNum(ivScale, 3),
+      },
+      cards,
+      candles,
+    };
+  }
+
+  // =========================================================
+  // 4. UI 互動、智慧路由與圖表渲染
+  // =========================================================
   function syncQuickModeButton() {
     const mode = $('modeSelect').value;
     const btn = $('quickModeToggleBtn');
     if (mode === 'original') {
       btn.textContent = '✅ 切回實盤無未來函數口徑';
-      btn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition cursor-pointer';
+      btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition cursor-pointer';
     } else {
       btn.textContent = '⚖️ 切換原版口徑對照';
-      btn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40 hover:bg-amber-500/25 transition cursor-pointer';
+      btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40 hover:bg-amber-500/25 transition cursor-pointer';
     }
   }
 
-  $('quickModeToggleBtn').addEventListener('click', () => {
-    $('modeSelect').value = $('modeSelect').value === 'live' ? 'original' : 'live';
-    syncQuickModeButton();
-    runAnalyze();
-  });
-
-  $('modeSelect').addEventListener('change', () => {
-    syncQuickModeButton();
-    runAnalyze();
-  });
-
-  $('themeToggle').addEventListener('click', () => {
-    const isDark = document.documentElement.classList.toggle('dark');
-    $('themeToggle').textContent = isDark ? '🌙 深色' : '☀️ 淺色';
-  });
-  $('symbolSelect').addEventListener('change', (e) => {
-    const isCustom = e.target.value === '__CUSTOM__';
-    $('customSymbol').classList.toggle('hidden', !isCustom);
-    if (!isCustom) runAnalyze();
-  });
-  $('presetCrisisBtn').addEventListener('click', () => {
-    $('excludeYears').value = $('excludeYears').value ? '' : '2008,2020';
-  });
-
   function updateDayCount() {
-    const s = new Date($('startDate').value);
-    const e = new Date($('endDate').value);
-    const diff = Math.round((e - s) / 86400000) + 1;
+    const s = $('startDate').value;
+    const e = $('endDate').value;
     const hint = $('dayCountHint');
-    if (isNaN(diff) || diff < 2 || diff > 180) {
-      hint.textContent = `須為 2~180 天 (現 ${isNaN(diff) ? '?' : diff} 天)`;
+    if (!s || !e) {
+      hint.textContent = '請選擇日期';
+      hint.className = 'ml-1 font-normal text-rose-400';
+      return;
+    }
+    const diff = isoToDay(e) - isoToDay(s) + 1;
+    if (Number.isNaN(diff) || diff < 2 || diff > 180) {
+      hint.textContent = `須為 2~180 天 (現 ${Number.isNaN(diff) ? '?' : diff} 天)`;
       hint.className = 'ml-1 font-normal text-rose-400';
     } else {
       hint.textContent = `最多 180 天 (現 ${diff} 天)`;
       hint.className = 'ml-1 font-normal text-indigo-400';
     }
   }
-  $('startDate').addEventListener('change', updateDayCount);
-  $('endDate').addEventListener('change', updateDayCount);
-  updateDayCount();
-  syncQuickModeButton();
-
-  $('csvInput').addEventListener('change', async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const form = new FormData();
-    form.append('file', file);
-    const cleanName = file.name.replace(/\.csv$/i, '').slice(0, 20);
-    showStatus('正在解析並載入自訂期指 CSV...', 'info');
-    try {
-      const resp = await fetch(`/api/upload_csv?name=${encodeURIComponent(cleanName)}`, { method: 'POST', body: form });
-      const data = await resp.json();
-      if (!resp.ok) throw new Error(data.detail || 'CSV 匯入失敗');
-      const sel = $('symbolSelect');
-      let opt = Array.from(sel.options).find(o => o.value === data.symbol);
-      if (!opt) {
-        opt = document.createElement('option');
-        opt.value = data.symbol;
-        opt.textContent = `📂 ${data.symbol} (${data.rows}日)`;
-        sel.insertBefore(opt, sel.firstChild);
-      }
-      sel.value = data.symbol;
-      $('customSymbol').classList.add('hidden');
-      showStatus(`匯入成功：${data.symbol}（${data.start} 至 ${data.end}，共 ${data.rows} 交易日）`, 'success');
-      runAnalyze();
-    } catch (err) {
-      showStatus(`匯入失敗（GitHub Pages 靜態模式不支援上傳 CSV，請於本地執行 python server.py）：${err.message}`, 'error');
-    } finally {
-      e.target.value = '';
-    }
-  });
 
   function showStatus(msg, type = 'info') {
     const box = $('statusBox');
-    box.classList.remove('hidden');
     const styles = {
       info: 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/30',
       warn: 'bg-amber-500/15 text-amber-300 border border-amber-500/30',
@@ -308,110 +1077,128 @@
     };
     box.className = `rounded-xl p-3.5 text-sm font-medium ${styles[type] || styles.info}`;
     box.textContent = msg;
+    box.classList.remove('hidden');
   }
   function hideStatus() { $('statusBox').classList.add('hidden'); }
-  function fmtNum(n, digits = 4) {
-    if (n === null || n === undefined || isNaN(n)) return '--';
-    return Number(n).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
-  }
 
-  async function loadStaticFallback(sym, mode) {
+  async function loadLegacySnapshotFallback(sym, mode) {
     const code = STATIC_CODE_MAP[sym];
     const suffix = mode === 'original' ? '_orig' : '';
-    const targetUrl = code ? `./data/latest_${code}${suffix}.json` : null;
-    let fallbackReason = null;
-    let loadedPath = targetUrl ? targetUrl.replace('./', '') : 'data/latest.json';
-
-    let resp = null;
-    if (targetUrl) {
-      resp = await fetch(targetUrl, { cache: 'no-store' });
+    const candidates = [];
+    if (code) {
+      candidates.push({ url: `./data/latest_${code}${suffix}.json`, exact: true });
+      if (mode === 'original') candidates.push({ url: `./data/latest_${code}.json`, exact: false });
     }
-    if (!resp || !resp.ok) {
-      // 若找不到原版對照快照，先嘗試同標的 live 快照，最後才降級到 data/latest.json
-      if (code && mode === 'original') {
-        const liveUrl = `./data/latest_${code}.json`;
-        resp = await fetch(liveUrl, { cache: 'no-store' });
-        if (resp && resp.ok) {
-          fallbackReason = `尚未找到 ${sym} 的原版口徑對照快照（data/latest_${code}_orig.json），暫時顯示實盤口徑快照。請先更新 build_snapshot.py 並執行一次 GitHub Actions。`;
-          loadedPath = `data/latest_${code}.json`;
-        }
-      }
-      if (!resp || !resp.ok) {
-        resp = await fetch('./data/latest.json', { cache: 'no-store' });
-        loadedPath = 'data/latest.json';
-        if (sym !== '^HSI' || mode !== 'live') {
-          fallbackReason = `尚未找到 ${sym}（${mode}）快照，暫時顯示預設 data/latest.json（^HSI 實盤口徑）。請先執行 GitHub Actions 生成完整快照。`;
-        }
+    candidates.push({ url: './data/latest.json', exact: sym === '^HSI' && mode === 'live' });
+
+    for (const c of candidates) {
+      const resp = await fetch(c.url, { cache: 'no-store' });
+      if (resp.ok) {
+        const snap = await resp.json();
+        if (snap && snap.meta) snap.meta.source = '舊版靜態快照（未含 ohlc_*.json）';
+        return { snap, loadedPath: c.url.replace('./', '') };
       }
     }
-    if (!resp || !resp.ok) throw new Error('找不到靜態快照檔案');
-
-    const snap = await resp.json();
-    if (snap && snap.meta) {
-      snap.meta.source = snap.meta.mode === 'original'
-        ? 'GitHub Pages 原版對照快照'
-        : 'GitHub Pages 靜態快照';
-    }
-    return { snap, loadedPath, fallbackReason };
+    throw new Error('找不到任何 OHLC 數據檔或靜態快照。');
   }
 
   async function runAnalyze() {
-    const sym = $('symbolSelect').value === '__CUSTOM__' ? $('customSymbol').value.trim() : $('symbolSelect').value;
-    const mode = $('modeSelect').value;
-    if (!sym) return showStatus('請輸入有效標的代號（如 ^HSI）', 'error');
-
-    const params = new URLSearchParams({
-      symbol: sym,
-      start_date: $('startDate').value,
-      end_date: $('endDate').value,
-      percent: $('percentSelect').value,
-      mode: mode,
-      lookback_years: $('lookbackSelect').value,
-      exclude_years: $('excludeYears').value.trim(),
-      iv_scaling: $('ivScalingToggle').checked ? 'true' : 'false',
-    });
-    if ($('currentIv').value.trim()) params.set('current_iv', $('currentIv').value.trim());
+    const params = parseParamsFromUI();
+    if (!params.symbol) return showStatus('請輸入有效標的代號（如 ^HSI）', 'error');
 
     $('submitBtn').disabled = true;
     $('submitBtn').textContent = '運算中...';
-    showStatus('正在載入數據並執行量化分析...', 'info');
 
     try {
-      const resp = await fetch(`/api/analyze?${params.toString()}`);
-      if (!resp.ok) throw new Error(`API HTTP ${resp.status}`);
-      const data = await resp.json();
-      LAST_RESULT = data;
-      hideStatus();
-      renderDashboard(data);
-      $('exportJsonBtn').disabled = false;
-    } catch (apiErr) {
-      try {
-        const { snap, loadedPath, fallbackReason } = await loadStaticFallback(sym, mode);
-        LAST_RESULT = snap;
-        renderDashboard(snap);
+      // A) 瀏覽器端匯入的 CSV：永遠直接用純前端 JS 引擎計算
+      if (BROWSER_CSV_DATASETS.has(params.symbol)) {
+        const ds = BROWSER_CSV_DATASETS.get(params.symbol);
+        const result = analyzeWithJS(ds, params);
+        LAST_RESULT = result;
+        renderDashboard(result);
         $('exportJsonBtn').disabled = false;
-        if (fallbackReason) {
-          showStatus(fallbackReason, 'warn');
-        } else if (snap.meta.mode === 'original') {
-          showStatus(`⚖️ 原版日內極值對照模式（讀取 ${loadedPath}）：以當日 High/Low 錨定，便於對照原圖；實盤落單請切回「實盤無未來函數口徑」。`, 'warn');
-        } else {
-          showStatus(`目前為 GitHub Pages 靜態快照模式（顯示 ${loadedPath}）。點上方「⚖️ 切換原版口徑對照」可即時比對日內極值口徑。`, 'info');
-        }
-      } catch (snapErr) {
-        showStatus(`分析失敗：本地後端未啟動，且無法讀取靜態快照（${snapErr.message}）。`, 'error');
+        showStatus(`✅ 已使用瀏覽器匯入 CSV 完成實時重算（${params.startDate} ~ ${params.endDate} · ${params.percent}% · 耗時 ${result.meta.elapsed_ms} ms）。`, 'success');
+        return;
       }
+
+      // B) 非 GitHub Pages 本地環境：優先嘗試呼叫 FastAPI（支援自訂 Yahoo 代號與最新即時拉取）
+      const isSupportedStatic = Boolean(STATIC_CODE_MAP[params.symbol]);
+      if (!IS_STATIC_HOST) {
+        try {
+          const qs = new URLSearchParams({
+            symbol: params.symbol,
+            start_date: params.startDate,
+            end_date: params.endDate,
+            percent: String(params.percent),
+            mode: params.mode,
+            lookback_years: String(params.lookbackYears),
+            exclude_years: params.excludeYears,
+            iv_scaling: params.ivScaling ? 'true' : 'false',
+          });
+          if (params.currentIv !== null && Number.isFinite(params.currentIv)) {
+            qs.set('current_iv', String(params.currentIv));
+          }
+          const resp = await fetch(`/api/analyze?${qs.toString()}`);
+          if (resp.ok) {
+            const data = await resp.json();
+            LAST_RESULT = data;
+            hideStatus();
+            renderDashboard(data);
+            $('exportJsonBtn').disabled = false;
+            return;
+          }
+        } catch (_ignore) {
+          // 本地後端未啟動時，繼續自動走純前端 OHLC 引擎
+        }
+      }
+
+      // C) GitHub Pages 純前端 JS 實時計算模式
+      if (!isSupportedStatic) {
+        showStatus(`GitHub Pages 純前端模式支援 ^HSI、^NDX、^HSCE、^GSPC 及匯入 CSV；查詢其他 Yahoo 代號（${params.symbol}）請於 scripts/build_snapshot.py 新增，或於本地執行 python server.py。`, 'warn');
+        return;
+      }
+
+      try {
+        if (!OHLC_CACHE.has(params.symbol)) {
+          showStatus(`正在載入 ${params.symbol} 歷史日線（data/ohlc_${STATIC_CODE_MAP[params.symbol]}.json）...`, 'info');
+        }
+        const ds = await loadOhlcDataset(params.symbol);
+        const result = analyzeWithJS(ds, params);
+        LAST_RESULT = result;
+        renderDashboard(result);
+        $('exportJsonBtn').disabled = false;
+
+        if (params.mode === 'original') {
+          showStatus(`⚖️ 原版日內極值對照（純前端實時計算 · ${result.meta.elapsed_ms} ms）：${params.startDate} ~ ${params.endDate} · ${params.percent}% · High/Low 錨定，實盤落單請切回實盤無未來函數口徑。`, 'warn');
+        } else {
+          showStatus(`✅ 純前端 JS 實時計算完成（${result.meta.elapsed_ms} ms）：已按你嘅自訂條件（${params.startDate} ~ ${params.endDate} · ${params.percent}% · ${result.meta.sample_count} 年樣本）重新運算。`, 'success');
+        }
+      } catch (ohlcErr) {
+        if (String(ohlcErr.message).startsWith('OHLC_NOT_FOUND:')) {
+          const { snap, loadedPath } = await loadLegacySnapshotFallback(params.symbol, params.mode);
+          LAST_RESULT = snap;
+          renderDashboard(snap);
+          $('exportJsonBtn').disabled = false;
+          showStatus(`⚠️ 尚未找到 ${params.symbol} 的歷史日線檔（data/ohlc_${STATIC_CODE_MAP[params.symbol]}.json），暫時降級顯示舊版固定快照（${loadedPath}）。請先推送 v4 檔案並執行一次 GitHub Actions，即可啟用自訂日期與百分比實時計算！`, 'warn');
+        } else {
+          throw ohlcErr;
+        }
+      }
+    } catch (err) {
+      showStatus(`分析失敗：${err.message}`, 'error');
     } finally {
       $('submitBtn').disabled = false;
       $('submitBtn').textContent = 'Submit';
     }
   }
-  $('submitBtn').addEventListener('click', runAnalyze);
 
   function renderDashboard(data) {
     const m = data.meta;
     $('sourceBadge').textContent = `${m.symbol} · ${m.source}`;
     $('sourceBadge').classList.remove('hidden');
     $('metaStrip').classList.remove('hidden');
+
+    $('mQuerySig').textContent = `${m.start_date} ~ ${m.end_date} | ${m.percent}%`;
     $('mLatestClose').textContent = fmtNum(m.latest_close, 2);
     $('mDataEnd').textContent = m.data_end;
     $('mSampleCount').textContent = `${m.sample_count} 年 (${m.sample_years[0]}–${m.sample_years[m.sample_years.length - 1]})`;
@@ -431,9 +1218,16 @@
       $('mGeneratedWrap').classList.add('hidden');
     }
 
+    if (m.elapsed_ms !== undefined && m.elapsed_ms !== null) {
+      $('mElapsedWrap').classList.remove('hidden');
+      $('mElapsedMs').textContent = `${m.elapsed_ms} ms`;
+    } else {
+      $('mElapsedWrap').classList.add('hidden');
+    }
+
     if (m.iv_scaling_enabled) {
       $('mIvFactorWrap').classList.remove('hidden');
-      $('mIvFactor').textContent = `${m.iv_scale_factor}x (基準 IV ${m.iv_input_pct}%)`;
+      $('mIvFactor').textContent = `${m.iv_scale_factor}x (IV ${m.iv_input_pct}%)`;
     } else {
       $('mIvFactorWrap').classList.add('hidden');
     }
@@ -456,10 +1250,14 @@
       const oosText = c.oos.available ? `${c.oos.hits}/${c.oos.total} (${c.oos.hit_rate_pct}%)` : '樣本不足';
       const targetsHtml = live.raw_targets.map((tp, idx) => {
         const dirTag = kind === 'max' ? (idx === 0 ? '上方 ' : '下方 ') : '';
-        const ivSub = m.iv_scaling_enabled ? ` <span class="text-purple-400 text-xs">→ IV校準 (${fmtNum(live.iv_targets[idx], 2)})</span>` : '';
+        const ivSub = m.iv_scaling_enabled
+          ? ` <span class="text-purple-400 text-xs">→ IV校準 (${fmtNum(live.iv_targets[idx], 2)})</span>`
+          : '';
         return `<div class="text-sm font-medium text-slate-700 dark:text-slate-200">${m.percent}% ${dirTag}目標 (<span class="font-mono font-bold">${fmtNum(tp, 4)}</span>)${ivSub}</div>`;
       }).join('');
-      const shiftHtml = live.shifted_warning ? `<div class="text-[11px] px-2.5 py-1 rounded bg-amber-500/10 border border-amber-500/30 text-amber-300">⚠️ ${live.shifted_warning}</div>` : '';
+      const shiftHtml = live.shifted_warning
+        ? `<div class="text-[11px] px-2.5 py-1 rounded bg-amber-500/10 border border-amber-500/30 text-amber-300">⚠️ ${live.shifted_warning}</div>`
+        : '';
 
       const cardEl = document.createElement('div');
       cardEl.className = 'card-glow rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700 p-5 flex flex-col justify-between shadow-lg';
@@ -500,6 +1298,90 @@
       `;
       grid.appendChild(cardEl);
     });
+  }
+
+  async function openCompareModal() {
+    const params = parseParamsFromUI();
+    try {
+      let liveRes, origRes;
+      const canUseStaticJS = BROWSER_CSV_DATASETS.has(params.symbol) || OHLC_CACHE.has(params.symbol) || (IS_STATIC_HOST && Boolean(STATIC_CODE_MAP[params.symbol]));
+      if (canUseStaticJS) {
+        const ds = await loadOhlcDataset(params.symbol);
+        liveRes = analyzeWithJS(ds, { ...params, mode: 'live' });
+        origRes = analyzeWithJS(ds, { ...params, mode: 'original' });
+      } else {
+        try {
+          const mk = (m) => {
+            const qs = new URLSearchParams({
+              symbol: params.symbol,
+              start_date: params.startDate,
+              end_date: params.endDate,
+              percent: String(params.percent),
+              mode: m,
+              lookback_years: String(params.lookbackYears),
+              exclude_years: params.excludeYears,
+              iv_scaling: params.ivScaling ? 'true' : 'false',
+            });
+            if (params.currentIv !== null && Number.isFinite(params.currentIv)) qs.set('current_iv', String(params.currentIv));
+            return fetch(`/api/analyze?${qs.toString()}`).then(r => { if (!r.ok) throw new Error('後端請求失敗'); return r.json(); });
+          };
+          [liveRes, origRes] = await Promise.all([mk('live'), mk('original')]);
+        } catch (_apiErr) {
+          const ds = await loadOhlcDataset(params.symbol);
+          liveRes = analyzeWithJS(ds, { ...params, mode: 'live' });
+          origRes = analyzeWithJS(ds, { ...params, mode: 'original' });
+        }
+      }
+
+      $('compareModalTitle').textContent = `${params.symbol} — 雙口徑並排對比（${params.percent}%）`;
+      $('compareModalSub').textContent = `區間：${params.startDate} ~ ${params.endDate} | 回測樣本：${liveRes.meta.sample_count} 年 | IV縮放：${params.ivScaling ? `${liveRes.meta.iv_scale_factor}x` : '關閉'}`;
+
+      const rows = ['up', 'down', 'max'].map(kind => {
+        const l = liveRes.cards[kind];
+        const o = origRes.cards[kind];
+        const diff = roundNum(o.predicted_pct - l.predicted_pct, 2);
+        const lOos = l.oos.available ? `${l.oos.hits}/${l.oos.total} (${l.oos.hit_rate_pct}%)` : '樣本不足';
+        const oOos = o.oos.available ? `${o.oos.hits}/${o.oos.total} (${o.oos.hit_rate_pct}%)` : '樣本不足';
+        return `
+          <tr class="border-b border-slate-200 dark:border-navy-800 align-top">
+            <td class="py-3 px-3 font-bold">${l.title}</td>
+            <td class="py-3 px-3">
+              <div class="font-semibold text-indigo-300">${l.predicted_pct}% <span class="text-[11px] text-slate-400">(${l.range_label})</span></div>
+              <div class="text-[11px] text-slate-400 mt-0.5">目標：${l.live.raw_targets.map(x => fmtNum(x, 2)).join(' / ')}</div>
+              <div class="text-[11px] mt-0.5">狀態：${l.live.status_label} ${l.live.actual_pct}% | OOS：${lOos}</div>
+            </td>
+            <td class="py-3 px-3">
+              <div class="font-semibold text-amber-300">${o.predicted_pct}% <span class="text-[11px] text-slate-400">(${o.range_label})</span></div>
+              <div class="text-[11px] text-slate-400 mt-0.5">目標：${o.live.raw_targets.map(x => fmtNum(x, 2)).join(' / ')}</div>
+              <div class="text-[11px] mt-0.5">狀態：${o.live.status_label} ${o.live.actual_pct}% | OOS：${oOos}</div>
+            </td>
+            <td class="py-3 px-3 font-mono text-right font-semibold ${diff > 0 ? 'text-amber-300' : 'text-emerald-300'}">
+              ${diff >= 0 ? '+' : ''}${diff}%
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      $('compareBody').innerHTML = `
+        <div class="mb-3 p-3 rounded-lg bg-slate-100 dark:bg-navy-800/80 text-xs text-slate-600 dark:text-slate-300">
+          <strong>差異解讀：</strong>「原版 − 實盤」若為正值，代表日內極值（事後才知道 High/Low）相比開盤價進場口徑虛高嘅波幅百分比。實盤落單與期權定價建議優先參考左側「實盤開盤價口徑」及 OOS 穩健度。
+        </div>
+        <table class="w-full text-xs">
+          <thead class="text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-navy-700">
+            <tr>
+              <th class="py-2 px-3 text-left">方向</th>
+              <th class="py-2 px-3 text-left">✅ 實盤開盤價口徑（無未來函數）</th>
+              <th class="py-2 px-3 text-left">⚖️ 原版日內極值口徑（High/Low）</th>
+              <th class="py-2 px-3 text-right">原版 − 實盤</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+      $('compareModal').classList.remove('hidden');
+    } catch (err) {
+      showStatus(`無法執行雙口徑並排對比（若尚未推送 v4 檔案，請先執行 Actions 生成 data/ohlc_*.json）：${err.message}`, 'warn');
+    }
   }
 
   function openChartModal(kind) {
@@ -546,6 +1428,22 @@
         });
         legendItems.push(`<span style="color:${palette[lvl].color}">━ ${lvl}%目標：${prices.map(x => fmtNum(x, 1)).join(' / ')} (${pct}%)</span>`);
       });
+
+      if (m.iv_scaling_enabled && c.live.iv_targets) {
+        c.live.iv_targets.forEach((p, idx) => {
+          const tag = kind === 'max' ? (idx === 0 ? '上' : '下') : '';
+          series.createPriceLine({
+            price: p,
+            color: '#c084fc',
+            lineWidth: 2,
+            lineStyle: LightweightCharts.LineStyle.LargeDashed,
+            axisLabelVisible: true,
+            title: `IV校準${tag} (${c.iv_adjusted_pct}%)`,
+          });
+        });
+        legendItems.push(`<span class="text-purple-400">┅ IV校準目標：${c.live.iv_targets.map(x => fmtNum(x, 1)).join(' / ')}</span>`);
+      }
+
       $('chartLegend').innerHTML = legendItems.join('');
       chart.timeScale().fitContent();
     });
@@ -597,7 +1495,72 @@
     $('tabHistBtn').className = `px-3 py-2 text-xs font-semibold border-b-2 ${isHist ? 'border-indigo-400 text-indigo-400' : 'border-transparent text-slate-400'}`;
     $('tabOosBtn').className = `px-3 py-2 text-xs font-semibold border-b-2 ${!isHist ? 'border-indigo-400 text-indigo-400' : 'border-transparent text-slate-400'}`;
   }
+
   function closeModal(id) { $(id).classList.add('hidden'); }
+
+  // 事件綁定
+  $('themeToggle').addEventListener('click', () => {
+    const isDark = document.documentElement.classList.toggle('dark');
+    $('themeToggle').textContent = isDark ? '🌙 深色' : '☀️ 淺色';
+  });
+  $('quickModeToggleBtn').addEventListener('click', () => {
+    $('modeSelect').value = $('modeSelect').value === 'live' ? 'original' : 'live';
+    syncQuickModeButton();
+    runAnalyze();
+  });
+  $('compareModesBtn').addEventListener('click', openCompareModal);
+  $('modeSelect').addEventListener('change', () => { syncQuickModeButton(); runAnalyze(); });
+  $('symbolSelect').addEventListener('change', (e) => {
+    const isCustom = e.target.value === '__CUSTOM__';
+    $('customSymbol').classList.toggle('hidden', !isCustom);
+    if (!isCustom) runAnalyze();
+  });
+  $('percentSelect').addEventListener('change', runAnalyze);
+  $('lookbackSelect').addEventListener('change', runAnalyze);
+  $('ivScalingToggle').addEventListener('change', runAnalyze);
+  $('presetCrisisBtn').addEventListener('click', () => {
+    $('excludeYears').value = $('excludeYears').value ? '' : '2008,2020';
+    runAnalyze();
+  });
+  const onDateChange = () => {
+    updateDayCount();
+    const s = $('startDate').value, e = $('endDate').value;
+    if (s && e) {
+      const diff = isoToDay(e) - isoToDay(s) + 1;
+      if (diff >= 2 && diff <= 180) runAnalyze();
+    }
+  };
+  $('startDate').addEventListener('change', onDateChange);
+  $('endDate').addEventListener('change', onDateChange);
+  $('submitBtn').addEventListener('click', runAnalyze);
+  ['excludeYears', 'currentIv', 'customSymbol'].forEach(id => {
+    $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') runAnalyze(); });
+  });
+
+  // 純前端讀取 CSV（iPad 與桌面無需後端皆可使用）
+  $('csvInput').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const ds = parseCsvToDataset(text, file.name);
+      const sel = $('symbolSelect');
+      let opt = Array.from(sel.options).find(o => o.value === ds.symbol);
+      if (!opt) {
+        opt = document.createElement('option');
+        opt.value = ds.symbol;
+        opt.textContent = `📂 ${ds.symbol} (${ds.length}日)`;
+        sel.insertBefore(opt, sel.firstChild);
+      }
+      sel.value = ds.symbol;
+      $('customSymbol').classList.add('hidden');
+      runAnalyze();
+    } catch (err) {
+      showStatus(`CSV 匯入失敗：${err.message}`, 'error');
+    } finally {
+      e.target.value = '';
+    }
+  });
 
   $('downloadCsvBtn').addEventListener('click', () => {
     if (!LAST_RESULT || !ACTIVE_HIST_KIND) return;
@@ -620,6 +1583,9 @@
     a.click();
   });
 
+  // 初始化
+  updateDayCount();
+  syncQuickModeButton();
   window.addEventListener('DOMContentLoaded', runAnalyze);
 </script>
 </body>
