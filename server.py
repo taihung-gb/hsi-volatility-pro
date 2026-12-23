@@ -138,6 +138,12 @@ def build_year_tensors(
     years: List[int],
     mode: str,
 ):
+    """
+    live 與 original 模式均統一於起點休市日向後順延至下一個開市日（對齊原圖 12/06 -> 12/07 行為），
+    差異僅在於錨點價格：
+    - live：開盤價 Open（無未來函數）
+    - original：日內極值（升/最大波幅取 Low，跌波幅取 High）
+    """
     n_years = len(years)
     tri_i, tri_j = np.triu_indices(num_days, k=1)
     n_pairs = len(tri_i)
@@ -153,16 +159,10 @@ def build_year_tensors(
         base = safe_date(y, start_m, start_d)
         cal_arr = np.array([np.datetime64(base + timedelta(days=k), "D") for k in range(num_days)])
 
-        if mode == "live":
-            idx_start = np.searchsorted(dates_d, cal_arr, side="left")
-            idx_end = np.searchsorted(dates_d, cal_arr, side="right") - 1
-            valid_start = (idx_start < n_total) & ((dates_d[np.minimum(idx_start, n_total - 1)] - cal_arr).astype(int) <= 10)
-            valid_end = (idx_end >= 0) & ((cal_arr - dates_d[np.maximum(idx_end, 0)]).astype(int) <= 10)
-        else:
-            idx_start = np.searchsorted(dates_d, cal_arr, side="right") - 1
-            idx_end = idx_start.copy()
-            valid_start = (idx_start >= 0) & ((cal_arr - dates_d[np.maximum(idx_start, 0)]).astype(int) <= 10)
-            valid_end = valid_start.copy()
+        idx_start = np.searchsorted(dates_d, cal_arr, side="left")
+        idx_end = np.searchsorted(dates_d, cal_arr, side="right") - 1
+        valid_start = (idx_start < n_total) & ((dates_d[np.minimum(idx_start, n_total - 1)] - cal_arr).astype(int) <= 10)
+        valid_end = (idx_end >= 0) & ((cal_arr - dates_d[np.maximum(idx_end, 0)]).astype(int) <= 10)
 
         year_meta.append({
             "year": y,
@@ -298,29 +298,27 @@ def evaluate_live_window(df, dates_d, start_dt, i_off, j_off, kind, mode, thresh
         anchor_price = float(closes[-1])
         anchor_label = f"尚未到達 {cal_start.strftime('%Y-%m-%d')}（暫以 {latest_date.strftime('%Y-%m-%d')} 收盤價模擬）"
     else:
-        if mode == "live":
-            idx_a = int(np.searchsorted(dates_d, cal_start_np, side="left"))
-            if idx_a >= len(dates_d):
-                is_future_anchor = True
-                anchor_date = latest_date
-                anchor_price = float(closes[-1])
-                anchor_label = f"{cal_start.strftime('%Y-%m-%d')} 後尚無開市日（暫以最新收盤價模擬）"
-            else:
-                anchor_date = pd.Timestamp(dates_d[idx_a]).date()
+        idx_a = int(np.searchsorted(dates_d, cal_start_np, side="left"))
+        if idx_a >= len(dates_d):
+            is_future_anchor = True
+            anchor_date = latest_date
+            anchor_price = float(closes[-1])
+            anchor_label = f"{cal_start.strftime('%Y-%m-%d')} 後尚無開市日（暫以最新收盤價模擬）"
+        else:
+            anchor_date = pd.Timestamp(dates_d[idx_a]).date()
+            if mode == "live":
                 anchor_price = float(opens[idx_a])
                 anchor_label = f"{anchor_date.strftime('%Y年%m月%d日')} 開盤價"
-        else:
-            idx_a = max(0, int(np.searchsorted(dates_d, cal_start_np, side="right") - 1))
-            anchor_date = pd.Timestamp(dates_d[idx_a]).date()
-            if kind == "down":
-                anchor_price = float(highs[idx_a])
-                anchor_label = f"{anchor_date.strftime('%Y年%m月%d日')} 最高價"
             else:
-                anchor_price = float(lows[idx_a])
-                anchor_label = f"{anchor_date.strftime('%Y年%m月%d日')} 最低價"
+                if kind == "down":
+                    anchor_price = float(highs[idx_a])
+                    anchor_label = f"{anchor_date.strftime('%Y年%m月%d日')} 最高價"
+                else:
+                    anchor_price = float(lows[idx_a])
+                    anchor_label = f"{anchor_date.strftime('%Y年%m月%d日')} 最低價"
 
         if not is_future_anchor and anchor_date != cal_start:
-            shifted_warning = f"日曆日 {cal_start.strftime('%m/%d')} 非交易日，已對齊實際交易日 {anchor_date.strftime('%m/%d')}"
+            shifted_warning = f"日曆日 {cal_start.strftime('%m/%d')} 非交易日，已順延對齊實際交易日 {anchor_date.strftime('%m/%d')}"
 
     eff_th = threshold * iv_scale if iv_enabled else threshold
     if kind == "up":
@@ -633,7 +631,7 @@ def analyze(
             "num_days": num_days,
             "percent": percent,
             "mode": mode,
-            "mode_label": "實盤無未來函數（開盤價錨定）" if mode == "live" else "原版日內極值（High/Low）",
+            "mode_label": "實盤無未來函數（開盤價錨定）" if mode == "live" else "原版日內極值對照（High/Low）",
             "data_start": first_date.isoformat(),
             "data_end": latest_date.isoformat(),
             "latest_close": clean_float(closes[-1], 2),
