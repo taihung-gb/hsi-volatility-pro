@@ -1,8 +1,8 @@
 {
   "meta": {
     "symbol": "^HSCE",
-    "source": "Yahoo Finance（即時拉取）",
-    "generated_at": "2026-12-23 23:05 HKT",
+    "source": "Yahoo Finance（快取）",
+    "generated_at": "2026-12-23 23:24 HKT",
     "start_date": "2026-12-01",
     "end_date": "2027-01-28",
     "num_days": 59,
