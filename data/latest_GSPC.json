@@ -2,7 +2,7 @@
   "meta": {
     "symbol": "^GSPC",
     "source": "Yahoo Finance（快取）",
-    "generated_at": "2026-12-24 18:18 HKT",
+    "generated_at": "2026-12-25 07:10 HKT",
     "start_date": "2026-12-01",
     "end_date": "2027-01-28",
     "num_days": 59,
@@ -10,8 +10,8 @@
     "mode": "live",
     "mode_label": "實盤無未來函數（開盤價錨定）",
     "data_start": "1928-01-18",
-    "data_end": "2026-12-23",
-    "latest_close": 7378.44,
+    "data_end": "2026-12-24",
+    "latest_close": 7430.93,
     "sample_years": [
       2006,
       2007,
@@ -36,10 +36,10 @@
     ],
     "sample_count": 20,
     "excluded_years": [],
-    "hv20_pct": 21.02,
+    "hv20_pct": 21.07,
     "hist_median_hv_pct": 14.31,
     "iv_scaling_enabled": false,
-    "iv_input_pct": 21.02,
+    "iv_input_pct": 21.07,
     "iv_scale_factor": 1.0
   },
   "cards": {
@@ -67,7 +67,7 @@
         "iv_targets": [
           7157.4122
         ],
-        "actual_pct": 5.15,
+        "actual_pct": 5.95,
         "status_code": "hit",
         "status_label": "(已中)"
       },
@@ -390,16 +390,16 @@
       "live": {
         "cal_start": "2026-12-27",
         "cal_end": "2027-01-08",
-        "anchor_date": "2026-12-23",
-        "anchor_label": "尚未到達 2026-12-27（暫以 2026-12-23 收盤價模擬）",
-        "anchor_price": 7378.4399,
+        "anchor_date": "2026-12-24",
+        "anchor_label": "尚未到達 2026-12-27（暫以 2026-12-24 收盤價模擬）",
+        "anchor_price": 7430.9302,
         "shifted_warning": null,
         "is_future_anchor": true,
         "raw_targets": [
-          7316.7592
+          7368.8106
         ],
         "iv_targets": [
-          7316.7592
+          7368.8106
         ],
         "actual_pct": 0.0,
         "status_code": "future",
@@ -412,13 +412,13 @@
       },
       "step_prices": {
         "70": [
-          7294.33
+          7346.22
         ],
         "80": [
-          7298.75
+          7350.68
         ],
         "90": [
-          7316.46
+          7368.51
         ]
       },
       "oos": {
@@ -1282,6 +1282,13 @@
       "high": 7380.31,
       "low": 7301.82,
       "close": 7378.44
+    },
+    {
+      "time": "2026-12-24",
+      "open": 7396.35,
+      "high": 7436.59,
+      "low": 7393.87,
+      "close": 7430.93
     }
   ]
 }
