@@ -2,14 +2,14 @@
   "meta": {
     "symbol": "^GSPC",
     "source": "Yahoo Finance（快取）",
-    "generated_at": "2026-12-24 07:07 HKT",
+    "generated_at": "2026-12-24 18:18 HKT",
     "start_date": "2026-12-01",
     "end_date": "2027-01-28",
     "num_days": 59,
     "percent": 90.0,
     "mode": "original",
     "mode_label": "原版日內極值對照（High/Low）",
-    "data_start": "1928-01-17",
+    "data_start": "1928-01-18",
     "data_end": "2026-12-23",
     "latest_close": 7378.44,
     "sample_years": [
@@ -36,10 +36,10 @@
     ],
     "sample_count": 20,
     "excluded_years": [],
-    "hv20_pct": 20.91,
+    "hv20_pct": 21.02,
     "hist_median_hv_pct": 14.31,
     "iv_scaling_enabled": false,
-    "iv_input_pct": 20.91,
+    "iv_input_pct": 21.02,
     "iv_scale_factor": 1.0
   },
   "cards": {
@@ -1268,6 +1268,13 @@
       "high": 7366.67,
       "low": 7316.62,
       "close": 7349.16
+    },
+    {
+      "time": "2026-12-22",
+      "open": 7313.68,
+      "high": 7322.54,
+      "low": 7277.36,
+      "close": 7318.07
     },
     {
       "time": "2026-12-23",

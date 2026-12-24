@@ -2,7 +2,7 @@
   "meta": {
     "symbol": "^HSI",
     "source": "Yahoo Finance（快取）",
-    "generated_at": "2026-12-24 07:07 HKT",
+    "generated_at": "2026-12-24 18:18 HKT",
     "start_date": "2026-12-01",
     "end_date": "2027-01-28",
     "num_days": 59,
@@ -10,8 +10,8 @@
     "mode": "live",
     "mode_label": "實盤無未來函數（開盤價錨定）",
     "data_start": "1986-12-31",
-    "data_end": "2026-12-21",
-    "latest_close": 22214.8,
+    "data_end": "2026-12-24",
+    "latest_close": 22697.41,
     "sample_years": [
       2006,
       2007,
@@ -36,10 +36,10 @@
     ],
     "sample_count": 20,
     "excluded_years": [],
-    "hv20_pct": 14.43,
+    "hv20_pct": 14.14,
     "hist_median_hv_pct": 20.42,
     "iv_scaling_enabled": false,
-    "iv_input_pct": 14.43,
+    "iv_input_pct": 14.14,
     "iv_scale_factor": 1.0
   },
   "cards": {
@@ -67,9 +67,9 @@
         "iv_targets": [
           22784.0125
         ],
-        "actual_pct": 0.93,
-        "status_code": "pending",
-        "status_label": "(未有結果 / 進行中)"
+        "actual_pct": 3.72,
+        "status_code": "hit",
+        "status_label": "(已中)"
       },
       "step_levels_pct": {
         "70": 4.62,
@@ -737,7 +737,7 @@
           23457.7533,
           20630.485
         ],
-        "actual_pct": 1.58,
+        "actual_pct": 3.69,
         "status_code": "pending",
         "status_label": "(未有結果 / 進行中)"
       },
@@ -1275,6 +1275,27 @@
       "high": 22242.07,
       "low": 22037.53,
       "close": 22214.8
+    },
+    {
+      "time": "2026-12-22",
+      "open": 22196.64,
+      "high": 22342.33,
+      "low": 22154.74,
+      "close": 22230.68
+    },
+    {
+      "time": "2026-12-23",
+      "open": 22422.93,
+      "high": 22858.21,
+      "low": 22422.93,
+      "close": 22593.49
+    },
+    {
+      "time": "2026-12-24",
+      "open": 22512.29,
+      "high": 22697.41,
+      "low": 22512.29,
+      "close": 22697.41
     }
   ]
 }
