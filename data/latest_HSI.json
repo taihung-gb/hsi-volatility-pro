@@ -2,7 +2,7 @@
   "meta": {
     "symbol": "^HSI",
     "source": "Yahoo Finance（快取）",
-    "generated_at": "2026-12-25 07:10 HKT",
+    "generated_at": "2026-12-25 18:16 HKT",
     "start_date": "2026-12-01",
     "end_date": "2027-01-28",
     "num_days": 59,
@@ -10,8 +10,8 @@
     "mode": "live",
     "mode_label": "實盤無未來函數（開盤價錨定）",
     "data_start": "1986-12-31",
-    "data_end": "2026-12-23",
-    "latest_close": 22593.49,
+    "data_end": "2026-12-24",
+    "latest_close": 22697.41,
     "sample_years": [
       2006,
       2007,
@@ -36,10 +36,10 @@
     ],
     "sample_count": 20,
     "excluded_years": [],
-    "hv20_pct": 14.61,
+    "hv20_pct": 14.14,
     "hist_median_hv_pct": 20.42,
     "iv_scaling_enabled": false,
-    "iv_input_pct": 14.61,
+    "iv_input_pct": 14.14,
     "iv_scale_factor": 1.0
   },
   "cards": {
@@ -1289,6 +1289,13 @@
       "high": 22858.21,
       "low": 22422.93,
       "close": 22593.49
+    },
+    {
+      "time": "2026-12-24",
+      "open": 22512.29,
+      "high": 22697.41,
+      "low": 22512.29,
+      "close": 22697.41
     }
   ]
 }
