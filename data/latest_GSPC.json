@@ -2,7 +2,7 @@
   "meta": {
     "symbol": "^GSPC",
     "source": "Yahoo Finance（快取）",
-    "generated_at": "2026-12-28 18:25 HKT",
+    "generated_at": "2026-12-29 07:09 HKT",
     "start_date": "2026-12-01",
     "end_date": "2027-01-28",
     "num_days": 59,
@@ -10,8 +10,8 @@
     "mode": "live",
     "mode_label": "實盤無未來函數（開盤價錨定）",
     "data_start": "1928-01-23",
-    "data_end": "2026-12-24",
-    "latest_close": 7430.93,
+    "data_end": "2026-12-28",
+    "latest_close": 7418.97,
     "sample_years": [
       2006,
       2007,
@@ -36,10 +36,10 @@
     ],
     "sample_count": 20,
     "excluded_years": [],
-    "hv20_pct": 21.07,
+    "hv20_pct": 20.41,
     "hist_median_hv_pct": 14.31,
     "iv_scaling_enabled": false,
-    "iv_input_pct": 21.07,
+    "iv_input_pct": 20.41,
     "iv_scale_factor": 1.0
   },
   "cards": {
@@ -390,20 +390,20 @@
       "live": {
         "cal_start": "2026-12-27",
         "cal_end": "2027-01-08",
-        "anchor_date": "2026-12-24",
-        "anchor_label": "尚未到達 2026-12-27（暫以 2026-12-24 收盤價模擬）",
-        "anchor_price": 7430.9302,
-        "shifted_warning": null,
-        "is_future_anchor": true,
+        "anchor_date": "2026-12-28",
+        "anchor_label": "2026年12月28日 開盤價",
+        "anchor_price": 7395.0,
+        "shifted_warning": "日曆日 12/27 非交易日，已順延對齊實際交易日 12/28",
+        "is_future_anchor": false,
         "raw_targets": [
-          7368.8106
+          7333.1808
         ],
         "iv_targets": [
-          7368.8106
+          7333.1808
         ],
-        "actual_pct": 0.0,
-        "status_code": "future",
-        "status_label": "(未到達基準日 — 模擬)"
+        "actual_pct": 0.22,
+        "status_code": "pending",
+        "status_label": "(未有結果 / 進行中)"
       },
       "step_levels_pct": {
         "70": 1.14,
@@ -412,13 +412,13 @@
       },
       "step_prices": {
         "70": [
-          7346.22
+          7310.7
         ],
         "80": [
-          7350.68
+          7315.13
         ],
         "90": [
-          7368.51
+          7332.88
         ]
       },
       "oos": {
@@ -1289,6 +1289,13 @@
       "high": 7436.59,
       "low": 7393.87,
       "close": 7430.93
+    },
+    {
+      "time": "2026-12-28",
+      "open": 7395.0,
+      "high": 7422.55,
+      "low": 7379.1,
+      "close": 7418.97
     }
   ]
 }
