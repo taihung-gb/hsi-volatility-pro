@@ -2,7 +2,7 @@
   "meta": {
     "symbol": "^GSPC",
     "source": "Yahoo Finance（快取）",
-    "generated_at": "2026-12-29 18:22 HKT",
+    "generated_at": "2026-12-30 07:00 HKT",
     "start_date": "2026-12-01",
     "end_date": "2027-01-28",
     "num_days": 59,
@@ -10,8 +10,8 @@
     "mode": "original",
     "mode_label": "原版日內極值對照（High/Low）",
     "data_start": "1928-01-23",
-    "data_end": "2026-12-28",
-    "latest_close": 7418.97,
+    "data_end": "2026-12-29",
+    "latest_close": 7393.4,
     "sample_years": [
       2006,
       2007,
@@ -36,10 +36,10 @@
     ],
     "sample_count": 20,
     "excluded_years": [],
-    "hv20_pct": 20.41,
+    "hv20_pct": 20.36,
     "hist_median_hv_pct": 14.31,
     "iv_scaling_enabled": false,
-    "iv_input_pct": 20.41,
+    "iv_input_pct": 20.36,
     "iv_scale_factor": 1.0
   },
   "cards": {
@@ -390,16 +390,16 @@
       "live": {
         "cal_start": "2027-01-01",
         "cal_end": "2027-01-20",
-        "anchor_date": "2026-12-28",
-        "anchor_label": "尚未到達 2027-01-01（暫以 2026-12-28 收盤價模擬）",
-        "anchor_price": 7418.9702,
+        "anchor_date": "2026-12-29",
+        "anchor_label": "尚未到達 2027-01-01（暫以 2026-12-29 收盤價模擬）",
+        "anchor_price": 7393.3999,
         "shifted_warning": null,
         "is_future_anchor": true,
         "raw_targets": [
-          7323.6789
+          7298.437
         ],
         "iv_targets": [
-          7323.6789
+          7298.437
         ],
         "actual_pct": 0.0,
         "status_code": "future",
@@ -412,13 +412,13 @@
       },
       "step_prices": {
         "70": [
-          7305.46
+          7280.28
         ],
         "80": [
-          7306.94
+          7281.76
         ],
         "90": [
-          7324.01
+          7298.76
         ]
       },
       "oos": {
@@ -1296,6 +1296,13 @@
       "high": 7422.55,
       "low": 7379.1,
       "close": 7418.97
+    },
+    {
+      "time": "2026-12-29",
+      "open": 7406.85,
+      "high": 7418.03,
+      "low": 7376.74,
+      "close": 7393.4
     }
   ]
 }

@@ -2,7 +2,7 @@
   "meta": {
     "symbol": "^NDX",
     "source": "Yahoo Finance（快取）",
-    "generated_at": "2026-12-29 18:22 HKT",
+    "generated_at": "2026-12-30 07:00 HKT",
     "start_date": "2026-12-01",
     "end_date": "2027-01-28",
     "num_days": 59,
@@ -10,8 +10,8 @@
     "mode": "live",
     "mode_label": "實盤無未來函數（開盤價錨定）",
     "data_start": "1985-10-01",
-    "data_end": "2026-12-28",
-    "latest_close": 27924.63,
+    "data_end": "2026-12-29",
+    "latest_close": 27755.77,
     "sample_years": [
       2006,
       2007,
@@ -36,10 +36,10 @@
     ],
     "sample_count": 20,
     "excluded_years": [],
-    "hv20_pct": 27.99,
+    "hv20_pct": 27.85,
     "hist_median_hv_pct": 18.41,
     "iv_scaling_enabled": false,
-    "iv_input_pct": 27.99,
+    "iv_input_pct": 27.85,
     "iv_scale_factor": 1.0
   },
   "cards": {
@@ -1296,6 +1296,13 @@
       "high": 27949.28,
       "low": 27651.71,
       "close": 27924.63
+    },
+    {
+      "time": "2026-12-29",
+      "open": 27864.54,
+      "high": 27943.5,
+      "low": 27697.76,
+      "close": 27755.77
     }
   ]
 }
