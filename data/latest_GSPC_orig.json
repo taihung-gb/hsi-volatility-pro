@@ -2,14 +2,14 @@
   "meta": {
     "symbol": "^GSPC",
     "source": "Yahoo Finance（快取）",
-    "generated_at": "2026-12-30 07:00 HKT",
+    "generated_at": "2026-12-30 18:16 HKT",
     "start_date": "2026-12-01",
     "end_date": "2027-01-28",
     "num_days": 59,
     "percent": 90.0,
     "mode": "original",
     "mode_label": "原版日內極值對照（High/Low）",
-    "data_start": "1928-01-23",
+    "data_start": "1928-01-24",
     "data_end": "2026-12-29",
     "latest_close": 7393.4,
     "sample_years": [
