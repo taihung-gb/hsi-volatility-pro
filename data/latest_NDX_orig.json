@@ -2,7 +2,7 @@
   "meta": {
     "symbol": "^NDX",
     "source": "Yahoo Finance（快取）",
-    "generated_at": "2026-12-30 18:16 HKT",
+    "generated_at": "2026-12-31 00:18 HKT",
     "start_date": "2026-12-01",
     "end_date": "2027-01-28",
     "num_days": 59,
@@ -10,8 +10,8 @@
     "mode": "original",
     "mode_label": "原版日內極值對照（High/Low）",
     "data_start": "1985-10-01",
-    "data_end": "2026-12-29",
-    "latest_close": 27755.77,
+    "data_end": "2026-12-30",
+    "latest_close": 27640.03,
     "sample_years": [
       2006,
       2007,
@@ -36,10 +36,10 @@
     ],
     "sample_count": 20,
     "excluded_years": [],
-    "hv20_pct": 27.85,
+    "hv20_pct": 27.29,
     "hist_median_hv_pct": 18.41,
     "iv_scaling_enabled": false,
-    "iv_input_pct": 27.85,
+    "iv_input_pct": 27.29,
     "iv_scale_factor": 1.0
   },
   "cards": {
@@ -1303,6 +1303,13 @@
       "high": 27943.5,
       "low": 27697.76,
       "close": 27755.77
+    },
+    {
+      "time": "2026-12-30",
+      "open": 27832.73,
+      "high": 27887.64,
+      "low": 27616.39,
+      "close": 27640.03
     }
   ]
 }
