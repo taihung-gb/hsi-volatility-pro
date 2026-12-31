@@ -2,7 +2,7 @@
   "meta": {
     "symbol": "^HSCE",
     "source": "Yahoo Finance（快取）",
-    "generated_at": "2026-12-31 07:04 HKT",
+    "generated_at": "2026-12-31 18:18 HKT",
     "start_date": "2026-12-01",
     "end_date": "2027-01-28",
     "num_days": 59,
@@ -10,8 +10,8 @@
     "mode": "live",
     "mode_label": "實盤無未來函數（開盤價錨定）",
     "data_start": "1993-07-15",
-    "data_end": "2026-12-29",
-    "latest_close": 7646.54,
+    "data_end": "2026-12-31",
+    "latest_close": 7753.47,
     "sample_years": [
       2006,
       2007,
@@ -36,10 +36,10 @@
     ],
     "sample_count": 20,
     "excluded_years": [],
-    "hv20_pct": 13.49,
+    "hv20_pct": 13.55,
     "hist_median_hv_pct": 24.13,
     "iv_scaling_enabled": false,
-    "iv_input_pct": 13.49,
+    "iv_input_pct": 13.55,
     "iv_scale_factor": 1.0
   },
   "cards": {
@@ -1310,6 +1310,20 @@
       "high": 7701.28,
       "low": 7639.11,
       "close": 7646.54
+    },
+    {
+      "time": "2026-12-30",
+      "open": 7629.31,
+      "high": 7761.46,
+      "low": 7629.31,
+      "close": 7732.12
+    },
+    {
+      "time": "2026-12-31",
+      "open": 7674.74,
+      "high": 7753.47,
+      "low": 7671.84,
+      "close": 7753.47
     }
   ]
 }
