@@ -2,7 +2,7 @@
   "meta": {
     "symbol": "^GSPC",
     "source": "Yahoo Finance（快取）",
-    "generated_at": "2026-12-31 18:18 HKT",
+    "generated_at": "2027-01-01 07:03 HKT",
     "start_date": "2026-12-01",
     "end_date": "2027-01-28",
     "num_days": 59,
@@ -10,8 +10,8 @@
     "mode": "live",
     "mode_label": "實盤無未來函數（開盤價錨定）",
     "data_start": "1928-01-25",
-    "data_end": "2026-12-30",
-    "latest_close": 7331.44,
+    "data_end": "2026-12-31",
+    "latest_close": 7265.61,
     "sample_years": [
       2006,
       2007,
@@ -36,10 +36,10 @@
     ],
     "sample_count": 20,
     "excluded_years": [],
-    "hv20_pct": 20.37,
+    "hv20_pct": 20.59,
     "hist_median_hv_pct": 14.31,
     "iv_scaling_enabled": false,
-    "iv_input_pct": 20.37,
+    "iv_input_pct": 20.59,
     "iv_scale_factor": 1.0
   },
   "cards": {
@@ -401,7 +401,7 @@
         "iv_targets": [
           7333.1808
         ],
-        "actual_pct": 1.28,
+        "actual_pct": 2.39,
         "status_code": "hit",
         "status_label": "(已中)"
       },
@@ -1310,6 +1310,13 @@
       "high": 7401.7,
       "low": 7300.64,
       "close": 7331.44
+    },
+    {
+      "time": "2026-12-31",
+      "open": 7314.37,
+      "high": 7322.6,
+      "low": 7217.92,
+      "close": 7265.61
     }
   ]
 }
