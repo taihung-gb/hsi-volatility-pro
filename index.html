@@ -35,7 +35,7 @@
         <div class="w-8 h-8 rounded-full bg-indigo-500/20 border border-indigo-400/50 flex items-center justify-center text-indigo-400 font-bold text-sm">$</div>
         <h1 class="text-base sm:text-lg font-bold tracking-wide flex items-center gap-2">
           波幅機率表
-          <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">PRO v4 實時版</span>
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">PRO v4 每日版</span>
         </h1>
       </div>
       <div class="flex items-center gap-2 sm:gap-3">
@@ -49,7 +49,7 @@
     <div class="flex flex-wrap items-end justify-between gap-3">
       <div>
         <h2 class="text-2xl font-bold tracking-tight">預計價位</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">純前端 JS 實時計算引擎：GitHub Pages 免開電腦即可自由修改日期、機率、剔除年份、IV 縮放與匯入期指 CSV</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">純前端 JS 每日快照計算引擎：GitHub Pages 免開電腦即可自由修改日期、機率、剔除年份、IV 縮放與匯入期指 CSV</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <button id="quickModeToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40 hover:bg-amber-500/25 transition cursor-pointer">
@@ -435,7 +435,7 @@
     const key = `CSV:${cleanName}`;
     const now = new Date();
     const ts = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} 本地`;
-    const ds = buildDataset(key, '瀏覽器匯入 CSV（純前端實時計算）', ts, rawRows);
+    const ds = buildDataset(key, '瀏覽器匯入 CSV（純前端每日快照計算）', ts, rawRows);
     BROWSER_CSV_DATASETS.set(key, ds);
     return ds;
   }
@@ -456,7 +456,7 @@
     const rawRows = (payload.data || []).map(r => [isoToDay(r[0]), Number(r[1]), Number(r[2]), Number(r[3]), Number(r[4])]);
     const ds = buildDataset(
       payload.symbol || sym,
-      `純前端 JS 實時計算（${payload.source || 'Yahoo Finance'} OHLC）`,
+      `純前端 JS 每日快照計算（${payload.source || 'Yahoo Finance'} OHLC）`,
       payload.generated_at || '',
       rawRows
     );
@@ -1152,7 +1152,7 @@
         }
       }
 
-      // C) GitHub Pages 純前端 JS 實時計算模式
+      // C) GitHub Pages 純前端 JS 每日快照計算模式
       if (!isSupportedStatic) {
         showStatus(`GitHub Pages 純前端模式支援 ^HSI、^NDX、^HSCE、^GSPC 及匯入 CSV；查詢其他 Yahoo 代號（${params.symbol}）請於 scripts/build_snapshot.py 新增，或於本地執行 python server.py。`, 'warn');
         return;
@@ -1169,9 +1169,9 @@
         $('exportJsonBtn').disabled = false;
 
         if (params.mode === 'original') {
-          showStatus(`⚖️ 原版日內極值對照（純前端實時計算 · ${result.meta.elapsed_ms} ms）：${params.startDate} ~ ${params.endDate} · ${params.percent}% · High/Low 錨定，實盤落單請切回實盤無未來函數口徑。`, 'warn');
+          showStatus(`⚖️ 原版日內極值對照（純前端每日快照計算 · ${result.meta.elapsed_ms} ms）：${params.startDate} ~ ${params.endDate} · ${params.percent}% · High/Low 錨定，實盤落單請切回實盤無未來函數口徑。`, 'warn');
         } else {
-          showStatus(`✅ 純前端 JS 實時計算完成（${result.meta.elapsed_ms} ms）：已按你嘅自訂條件（${params.startDate} ~ ${params.endDate} · ${params.percent}% · ${result.meta.sample_count} 年樣本）重新運算。`, 'success');
+          showStatus(`✅ 純前端 JS 每日快照計算完成（${result.meta.elapsed_ms} ms）：已按你嘅自訂條件（${params.startDate} ~ ${params.endDate} · ${params.percent}% · ${result.meta.sample_count} 年樣本）重新運算。`, 'success');
         }
       } catch (ohlcErr) {
         if (String(ohlcErr.message).startsWith('OHLC_NOT_FOUND:')) {
@@ -1179,7 +1179,7 @@
           LAST_RESULT = snap;
           renderDashboard(snap);
           $('exportJsonBtn').disabled = false;
-          showStatus(`⚠️ 尚未找到 ${params.symbol} 的歷史日線檔（data/ohlc_${STATIC_CODE_MAP[params.symbol]}.json），暫時降級顯示舊版固定快照（${loadedPath}）。請先推送 v4 檔案並執行一次 GitHub Actions，即可啟用自訂日期與百分比實時計算！`, 'warn');
+          showStatus(`⚠️ 尚未找到 ${params.symbol} 的歷史日線檔（data/ohlc_${STATIC_CODE_MAP[params.symbol]}.json），暫時降級顯示舊版固定快照（${loadedPath}）。請先推送 v4 檔案並執行一次 GitHub Actions，即可啟用自訂日期與百分比每日快照計算！`, 'warn');
         } else {
           throw ohlcErr;
         }
@@ -1201,7 +1201,7 @@
     $('mQuerySig').textContent = `${m.start_date} ~ ${m.end_date} | ${m.percent}%`;
     $('mLatestClose').textContent = fmtNum(m.latest_close, 2);
     $('mDataEnd').textContent = m.data_end;
-    $('mSampleCount').textContent = `${m.sample_count} 年 (${m.sample_years[0]}–${m.sample_years[m.sample_years.length - 1]})`;
+    $('mSampleCount').textContent = `${m.sample_years.length} 年 (${m.sample_years[0]}–${m.sample_years[m.sample_years.length - 1]})`;
     $('mHistHv').textContent = m.hist_median_hv_pct !== null ? `${m.hist_median_hv_pct}%` : '未能核實';
     $('mHv20').textContent = m.hv20_pct !== null ? `${m.hv20_pct}%` : '未能核實';
 
@@ -1501,7 +1501,7 @@
   // 事件綁定
   $('themeToggle').addEventListener('click', () => {
     const isDark = document.documentElement.classList.toggle('dark');
-    $('themeToggle').textContent = isDark ? '🌙 深色' : '☀️ 淺色';
+    $('themeToggle').textContent = isDark ? '☀️ 淺色' : '🌙 深色';
   });
   $('quickModeToggleBtn').addEventListener('click', () => {
     $('modeSelect').value = $('modeSelect').value === 'live' ? 'original' : 'live';
@@ -1588,5 +1588,6 @@
   syncQuickModeButton();
   window.addEventListener('DOMContentLoaded', runAnalyze);
 </script>
+<footer style="text-align:center;padding:24px;font-size:12px;opacity:.65">數據來源：Yahoo Finance 每日快照（非實時）｜歷史波幅統計，研究工具，唔係投資建議｜OOS 樣本外盲測僅供參考</footer>
 </body>
 </html>
